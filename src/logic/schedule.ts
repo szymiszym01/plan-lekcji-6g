@@ -34,8 +34,8 @@ export interface Dzien {
   data: DataISO
   stan: StanDnia
   wydarzenia: WpisWydarzenie[]
-  /** Notatki i sprawdziany, których nie da się przypiąć do lekcji w tym dniu. */
-  luzne: (WpisNotatka | WpisSprawdzian)[]
+  /** Notatki, sprawdziany i zmiany, których nie widać przy żadnej lekcji w tym dniu. */
+  luzne: (WpisNotatka | WpisSprawdzian | WpisZmiana)[]
   /** Wszystkie wpisy dotyczące dnia (do kropek w kalendarzu). */
   wszystkie: Wpis[]
 }
@@ -155,7 +155,7 @@ export function opisDnia(data: DataISO, wpisy: Wpis[], u: Ustawienia): Dzien {
   )
   const stan = stanDnia(data, wpisy, u)
 
-  const luzne: (WpisNotatka | WpisSprawdzian)[] = []
+  const luzne: Dzien['luzne'] = []
   for (const w of doPrzypiecia) {
     let lekcja: LekcjaWidok | undefined
     if (stan.rodzaj === 'lekcje') {
@@ -168,6 +168,15 @@ export function opisDnia(data: DataISO, wpisy: Wpis[], u: Ustawienia): Dzien {
     if (lekcja) lekcja.wpisy.push(w)
     else luzne.push(w)
   }
+
+  // Zmiana, której plan nie pokazuje (np. przykryta inną albo dotycząca lekcji, której już nie ma),
+  // też musi być widoczna, bo inaczej nie dałoby się jej poprawić ani usunąć.
+  const pokazane = new Set(
+    stan.rodzaj === 'lekcje' ? stan.lekcje.flatMap((l) => l.zajecia.map((z) => z.zmiana?.id)) : [],
+  )
+  for (const w of wszystkie)
+    if (w.typ === 'zmiana' && !pokazane.has(w.id) && (!w.grupa || u.grupa === 'obie' || String(w.grupa) === u.grupa))
+      luzne.push(w)
 
   return { data, stan, wydarzenia, luzne, wszystkie }
 }

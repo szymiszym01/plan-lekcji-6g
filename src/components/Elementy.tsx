@@ -6,7 +6,7 @@ import type { LekcjaWidok } from '../logic/schedule'
 import { opisWpisu } from '../logic/opis'
 import { mniejRuchu, useLongPress, usePrzewiniete } from '../hooks'
 import { useApp } from '../kontekst'
-import type { Profil, Wpis } from '../model'
+import type { Profil, Wpis, WpisZmiana } from '../model'
 import { konfetti, rozlej, srodek } from '../efekty'
 import { IkonaDalej, IkonaWstecz } from './Ikony'
 import { Kafelek, kolorPrzedmiotu } from './Przedmiot'
@@ -111,6 +111,29 @@ export function Kropki({ wpisy }: { wpisy: Wpis[] }) {
   )
 }
 
+/** „Odwołana” albo „Zastępstwo”; w widoku dnia to przycisk otwierający edycję tej zmiany. */
+function EtykietaZmiany({ zmiana, klikalna }: { zmiana: WpisZmiana; klikalna: boolean }) {
+  const { edytujWpis } = useApp()
+  const nazwa = zmiana.odwolana ? 'Odwołana' : 'Zastępstwo'
+  if (!klikalna) return <span className="etykieta-zmiany">{nazwa}</span>
+  return (
+    <button
+      className="etykieta-zmiany"
+      aria-label={`${nazwa} – edytuj`}
+      onClick={(e) => {
+        e.stopPropagation()
+        edytujWpis(zmiana)
+      }}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      {nazwa}
+      <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+        <path d="m4 20 1-4L16 5l3 3L8 19l-4 1z" />
+      </svg>
+    </button>
+  )
+}
+
 export function KartaLekcji(props: {
   lekcja: LekcjaWidok
   aktualna?: boolean
@@ -120,9 +143,12 @@ export function KartaLekcji(props: {
   onDlugi?: () => void
 }) {
   const { lekcja, aktualna, kompakt, pokazWpisy } = props
-  const lp = useLongPress(props.onDlugi, props.onKlik)
-  const zmiany = lekcja.zajecia.map((z) => z.zmiana).filter((z): z is NonNullable<typeof z> => !!z)
-  const kropki = kompakt ? <Kropki wpisy={[...lekcja.wpisy, ...new Set(zmiany)]} /> : null
+  const { edytujWpis } = useApp()
+  const zmiany = [...new Set(lekcja.zajecia.map((z) => z.zmiana).filter((z): z is NonNullable<typeof z> => !!z))]
+  // W widoku dnia stuknięcie lekcji ze zmianą otwiera tę zmianę; przy dwóch (po jednej na grupę) wybiera się etykietą.
+  const onKlik = props.onKlik ?? (zmiany.length === 1 ? () => edytujWpis(zmiany[0]) : undefined)
+  const lp = useLongPress(props.onDlugi, onKlik)
+  const kropki = kompakt ? <Kropki wpisy={[...lekcja.wpisy, ...zmiany]} /> : null
 
   if (lekcja.swietlica) {
     const odwolana = lekcja.zajecia.every((z) => z.odwolana)
@@ -138,6 +164,7 @@ export function KartaLekcji(props: {
         <span className="pigulka" style={odwolana ? { textDecoration: 'line-through', opacity: 0.5 } : undefined}>
           Świetlica
         </span>
+        {odwolana && zmiany[0] && <EtykietaZmiany zmiana={zmiany[0]} klikalna={!kompakt} />}
         {!kompakt && <small>s. {lekcja.zajecia[0].sala}</small>}
         {kropki}
         {pokazWpisy && lekcja.wpisy.length > 0 && (
@@ -173,7 +200,7 @@ export function KartaLekcji(props: {
                 {z.forma}
               </span>
             )}
-            {z.zmiana && <span className="etykieta-zmiany">{z.odwolana ? 'Odwołana' : 'Zastępstwo'}</span>}
+            {z.zmiana && <EtykietaZmiany zmiana={z.zmiana} klikalna={!kompakt} />}
             <div className="przedmiot">{z.przedmiot}</div>
             {z.nauczyciel && <div className="nauczyciel">{z.nauczyciel}</div>}
           </div>

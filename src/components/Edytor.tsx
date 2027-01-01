@@ -85,7 +85,7 @@ const Pole = ({ etykieta, children }: { etykieta: string; children: ReactNode })
 )
 
 export function Edytor({ wpis, szablon, onZamknij }: { wpis?: Wpis; szablon?: Szablon; onZamknij: () => void }) {
-  const { ustawienia, odswiez, zapytaj, komunikat } = useApp()
+  const { wpisy, ustawienia, odswiez, zapytaj, komunikat } = useApp()
   const [typ, setTyp] = useState<TypWpisu>(wpis?.typ ?? szablon?.typ ?? 'notatka')
   const [f, setF] = useState<Formularz>(() => poczatkowy(wpis, szablon))
   const [blad, setBlad] = useState('')
@@ -186,6 +186,11 @@ export function Edytor({ wpis, szablon, onZamknij }: { wpis?: Wpis; szablon?: Sz
     if (typeof w === 'string') return setBlad(w)
     zajety.current = true
     await zapiszWpis(w)
+    // Dla tej samej lekcji i grupy liczy się tylko ostatnio zapisana zmiana.
+    if (w.typ === 'zmiana')
+      for (const x of wpisy)
+        if (x.typ === 'zmiana' && x.id !== w.id && x.data === w.data && x.lekcja === w.lekcja && x.grupa === w.grupa)
+          await usunWpis(x.id)
     await odswiez()
     komunikat(wpis ? 'Zapisano zmiany' : 'Dodano wpis', true)
     if (!wpis && przyciskZapisu.current) konfetti(...srodek(przyciskZapisu.current), 36)
