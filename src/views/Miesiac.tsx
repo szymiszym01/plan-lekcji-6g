@@ -1,18 +1,20 @@
-import { useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
+import { rozlej, srodek } from '../efekty'
 import { Naglowek } from '../components/Elementy'
 import { DNI_KROTKIE, MIESIACE, dodajDni, doISO, poczatekTygodnia, wielka, zISO } from '../logic/dates'
 import { opisDnia } from '../logic/schedule'
-import { useLongPress, useSwipe } from '../hooks'
+import { useKierunek, useLongPress, useSwipe } from '../hooks'
 import { useApp } from '../kontekst'
 import type { DataISO, Wpis } from '../model'
 import { ListaPozycji } from './Nadchodzace'
 
-function Komorka(props: { data: DataISO; poza: boolean }) {
+function Komorka(props: { data: DataISO; poza: boolean; nr: number }) {
   const { wpisy, ustawienia, dzis, otworzDzien, nowyWpis } = useApp()
   const dzien = opisDnia(props.data, wpisy, ustawienia)
+  const ref = useRef<HTMLButtonElement>(null)
   const lp = useLongPress(
     () => nowyWpis({ typ: 'wydarzenie', data: props.data }),
-    () => otworzDzien(props.data),
+    () => rozlej(...srodek(ref.current!), () => otworzDzien(props.data)),
   )
   const r = dzien.stan.rodzaj
   const wolny = r === 'wolne' || (r === 'po' && !!dzien.stan.wolne)
@@ -25,7 +27,14 @@ function Komorka(props: { data: DataISO; poza: boolean }) {
     props.data === dzis ? 'dzis' : '',
   ].join(' ')
   return (
-    <button className={klasy} {...lp} aria-label={props.data}>
+    <button
+      ref={ref}
+      className={klasy}
+      {...lp}
+      aria-label={props.data}
+      // fala od lewego górnego rogu
+      style={{ '--d': `${((props.nr % 7) + Math.floor(props.nr / 7)) * 28}ms` } as CSSProperties}
+    >
       <span className="nr">{zISO(props.data).getDate()}</span>
       <span className="kropki">
         {kropki.map((w) => (
@@ -40,6 +49,8 @@ export function WidokMiesiac({ data }: { data: DataISO }) {
   const { wpisy, dzis, ustawienia } = useApp()
   const studia = ustawienia.profil === 'studia'
   const [miesiac, setMiesiac] = useState(() => data.slice(0, 7) + '-01')
+  const tresc = useRef<HTMLDivElement>(null)
+  const wjazd = useKierunek(miesiac)
   const d0 = zISO(miesiac)
   const rok = d0.getFullYear()
   const m = d0.getMonth()
@@ -47,6 +58,7 @@ export function WidokMiesiac({ data }: { data: DataISO }) {
   const swipe = useSwipe(
     () => idz(1),
     () => idz(-1),
+    tresc,
   )
 
   const start = poczatekTygodnia(miesiac)
@@ -66,7 +78,7 @@ export function WidokMiesiac({ data }: { data: DataISO }) {
     .sort((a, b) => (a.typ === 'sprawdzian' ? a.data : a.od).localeCompare(b.typ === 'sprawdzian' ? b.data : b.od))
 
   return (
-    <div {...swipe}>
+    <div className="gest" {...swipe}>
       <Naglowek
         tytul={wielka(MIESIACE[m])}
         onWstecz={() => idz(-1)}
@@ -85,14 +97,15 @@ export function WidokMiesiac({ data }: { data: DataISO }) {
         }
       />
 
+      <div key={miesiac} ref={tresc} className={wjazd}>
       <div className="siatka-miesiaca">
         {DNI_KROTKIE.map((d) => (
           <div key={d} className="dzien-tyg">
             {d}
           </div>
         ))}
-        {dni.map((d) => (
-          <Komorka key={d} data={d} poza={d.slice(0, 7) !== prefiks} />
+        {dni.map((d, i) => (
+          <Komorka key={d} nr={i} data={d} poza={d.slice(0, 7) !== prefiks} />
         ))}
       </div>
 
@@ -115,6 +128,7 @@ export function WidokMiesiac({ data }: { data: DataISO }) {
       ) : (
         <div className="pusto">Brak sprawdzianów, wydarzeń i dni wolnych. Przytrzymaj dzień, aby coś dodać.</div>
       )}
+      </div>
     </div>
   )
 }

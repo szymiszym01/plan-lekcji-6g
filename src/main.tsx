@@ -1,6 +1,5 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/bricolage-grotesque/opsz.css'
 import './styles.css'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App'

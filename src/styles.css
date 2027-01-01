@@ -1,27 +1,92 @@
-/* Kolory odczytane bezpośrednio z plan-lekcji.pdf */
+/* Układ jak w iOS (zgrupowane listy, systemowa czcionka), kolory różowo-bordowe z planu PDF. Tryb jasny i ciemny. */
 :root {
-  --tlo: #f5dfe2;
-  --kolo: #ecc5cb;
-  --bordo: #4a2431;
-  --karta: #fff9fa;
-  --nauczyciel: #8a5a66;
-  --sala: #c97e8b;
-  --pasek: #ebc3c9;
-  --linia: #e9c9cf;
-  --cieply: #e9a3b1;
-  --notatka: #f3cfd6;
+  --tlo: #fae4ea;
+  --kolo: #f4c6d2;
+  --karta: #fffafb;
+  --uniesione: #fffafb;
+  --tekst: #4a2431;
+  --tekst-2: #875364;
+  --linia: rgba(160, 60, 95, 0.17);
+  --wypelnienie: rgba(205, 85, 125, 0.14);
+  --segment: #fffafb;
+  --pasek-kart: rgba(255, 246, 249, 0.8);
+  --zaslona: rgba(74, 36, 49, 0.38);
+  --cien: 0 1px 2px rgba(150, 50, 85, 0.05), 0 6px 20px rgba(150, 50, 85, 0.07);
+  --cien-duzy: 0 8px 30px rgba(120, 30, 65, 0.2);
 
-  --paski: repeating-linear-gradient(135deg, var(--pasek) 0 7px, color-mix(in srgb, var(--pasek) 45%, var(--tlo)) 7px 14px);
-  --radius: 16px;
-  --font: 'Bricolage Grotesque Variable', system-ui, -apple-system, sans-serif;
+  /* akcent: tekst i ikony / tło przycisków */
+  --akcent: #bd2459;
+  --akcent-tlo: #c9285f;
+  --akcent-lekki: rgba(222, 70, 120, 0.11);
+  --gradient: linear-gradient(135deg, #b01c50, #d03a70);
+  --plama-1: #ffcfe0;
+  --plama-2: #ffd9c9;
+
+  /* kolory wpisów: kropki / tekst */
+  --k-sprawdzian: #8e1f45;
+  --k-wydarzenie: #ff6b57;
+  --k-notatka: #f2a93b;
+  --k-zmiana: #a45bd6;
+  --k-wolne: #f27ea3;
+  --t-sprawdzian: #8e1f45;
+  --t-wydarzenie: #b93222;
+  --t-notatka: #8a5300;
+  --t-zmiana: #8539b5;
+  --t-wolne: #b02a5c;
+
+  --radius: 18px;
+  --font: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* SF Rounded na iPhonie */
+  --font-okragly: ui-rounded, 'SF Pro Rounded', var(--font);
+  --sprezyna: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --plynnie: cubic-bezier(0.22, 0.9, 0.3, 1);
 
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
-  --tabbar: 64px;
+  /* pływający pasek kart: odstęp od dołu i wysokość */
+  --tabbar-dol: max(12px, calc(var(--safe-b) - 10px));
+  --tabbar: 62px;
 
-  color-scheme: light;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tlo: #1d0f15;
+    --kolo: #4a1c2e;
+    --karta: #2e1a22;
+    --uniesione: #3d242f;
+    --tekst: #ffeef3;
+    --tekst-2: #cf9fb0;
+    --linia: rgba(255, 160, 190, 0.15);
+    --wypelnienie: rgba(255, 140, 180, 0.13);
+    --segment: #6b3a4d;
+    --pasek-kart: rgba(58, 32, 43, 0.8);
+    --zaslona: rgba(12, 4, 8, 0.6);
+    --cien: none;
+    --cien-duzy: 0 8px 30px rgba(0, 0, 0, 0.45);
+    --akcent: #ff8fb3;
+    --akcent-tlo: #d6336c;
+    --akcent-lekki: rgba(255, 130, 170, 0.15);
+    --gradient: linear-gradient(135deg, #9c1b49, #c93469);
+    --plama-1: #5a1f3a;
+    --plama-2: #5a2433;
+    --k-sprawdzian: #ff5c8a;
+    --k-wolne: #b5627e;
+    --t-sprawdzian: #ff9ab8;
+    --t-wydarzenie: #ff9c8d;
+    --t-notatka: #ffc873;
+    --t-zmiana: #d9a5f7;
+    --t-wolne: #ff9dbd;
+  }
+
+  /* arkusz leży nad przyciemnionym tłem, więc jest o stopień jaśniejszy */
+  .arkusz {
+    --tlo: #2e1a22;
+    --karta: #412733;
+  }
 }
 
 * {
@@ -32,9 +97,8 @@ html,
 body {
   margin: 0;
   background: var(--tlo);
-  color: var(--bordo);
+  color: var(--tekst);
   font-family: var(--font);
-  font-variation-settings: 'opsz' 96;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -42,7 +106,17 @@ body {
 }
 
 body {
+  position: relative;
   min-height: 100dvh;
+}
+
+/* poziomy gest obsługuje aplikacja, pionowy przeglądarka */
+.gest {
+  touch-action: pan-y;
+}
+
+.szeroka .gest {
+  overflow-x: clip;
 }
 
 button,
@@ -51,7 +125,6 @@ select,
 textarea {
   font: inherit;
   color: inherit;
-  font-variation-settings: inherit;
 }
 
 button {
@@ -61,27 +134,17 @@ button {
   padding: 0;
 }
 
-/* Dekoracyjne koło jak w PDF */
-.kolo-tla {
-  position: fixed;
-  top: calc(-38vw + var(--safe-t));
-  right: -34vw;
-  width: 92vw;
-  height: 92vw;
-  max-width: 520px;
-  max-height: 520px;
-  border-radius: 50%;
-  background: var(--kolo);
-  opacity: 0.55;
-  pointer-events: none;
-  z-index: 0;
+:focus-visible {
+  outline: 2px solid var(--akcent);
+  outline-offset: 2px;
 }
 
 .app {
   position: relative;
+  overflow-x: clip; /* ekrany wjeżdżające z boku nie poszerzają strony */
   z-index: 1;
   min-height: 100dvh;
-  padding: calc(var(--safe-t) + 14px) calc(var(--safe-r) + 16px) calc(var(--safe-b) + var(--tabbar) + 96px)
+  padding: calc(var(--safe-t) + 10px) calc(var(--safe-r) + 16px) calc(var(--tabbar-dol) + var(--tabbar) + 92px)
     calc(var(--safe-l) + 16px);
   max-width: 720px;
   margin: 0 auto;
@@ -89,99 +152,220 @@ button {
 
 .app.szeroka {
   max-width: none;
-  padding-left: calc(var(--safe-l));
-  padding-right: calc(var(--safe-r));
+  padding-left: var(--safe-l);
+  padding-right: var(--safe-r);
+}
+
+/* Miękkie, powoli płynące plamy za nagłówkiem */
+.kolo-tla {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 460px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kolo-tla i {
+  position: absolute;
+  border-radius: 50%;
+  animation: kolysz 11s ease-in-out infinite alternate;
+}
+
+.kolo-tla i:nth-child(1) {
+  top: -150px;
+  right: -120px;
+  width: 380px;
+  height: 380px;
+  background: var(--kolo);
+  opacity: 0.75;
+}
+
+.kolo-tla i:nth-child(2) {
+  top: -170px;
+  left: -90px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(closest-side, var(--plama-1), transparent);
+  animation-duration: 15s;
+  animation-direction: alternate-reverse;
+}
+
+.kolo-tla i:nth-child(3) {
+  top: 40px;
+  right: -60px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(closest-side, var(--plama-2), transparent);
+  animation-duration: 9s;
+}
+
+/* Kolor wpisu wynika z jego typu: --k do kropek i pasków, --t do tekstu. */
+.sprawdzian {
+  --k: var(--k-sprawdzian);
+  --t: var(--t-sprawdzian);
+}
+
+.wydarzenie {
+  --k: var(--k-wydarzenie);
+  --t: var(--t-wydarzenie);
+}
+
+.notatka {
+  --k: var(--k-notatka);
+  --t: var(--t-notatka);
+}
+
+.zmiana {
+  --k: var(--k-zmiana);
+  --t: var(--t-zmiana);
+}
+
+.wolne {
+  --k: var(--k-wolne);
+  --t: var(--t-wolne);
+}
+
+.zjazd {
+  --k: var(--akcent);
+  --t: var(--akcent);
 }
 
 /* ---------- Nagłówek ---------- */
 
+.naglowek {
+  margin: 0 0 16px;
+}
+
+.szeroka .naglowek {
+  padding: 0 16px;
+}
+
 .chipy {
   display: flex;
-  gap: 6px;
-  justify-content: flex-end;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Przełącznik: biała płytka przesuwa się pod wybraną opcję. */
+.chipy-profil,
+.segmenty {
+  --n: 2;
+  --w: 0;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--wypelnienie);
+  border-radius: 12px;
+  padding: 3px;
+}
+
+.segmenty:has(> :nth-child(3)) {
+  --n: 3;
+}
+
+:is(.chipy-profil, .segmenty):has(> :nth-child(2):is(.pelny, .wybrany)) {
+  --w: 1;
+}
+
+:is(.chipy-profil, .segmenty):has(> :nth-child(3):is(.pelny, .wybrany)) {
+  --w: 2;
+}
+
+.chipy-profil::before,
+.segmenty::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: 9px;
+  background: var(--segment);
+  box-shadow: 0 1px 5px rgba(130, 40, 75, 0.16);
+  transform: translateX(calc(100% * var(--w)));
+  transition: transform 0.38s var(--sprezyna);
 }
 
 .chip {
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
+  position: relative;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 7px;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 500;
   white-space: nowrap;
-  border: 1.5px solid var(--bordo);
 }
 
 .chip.pelny {
-  background: var(--bordo);
-  color: var(--tlo);
+  font-weight: 600;
 }
 
-.chipy-profil {
-  display: flex;
-  gap: 6px;
-}
-
-button.chip {
-  position: relative;
-  background: transparent;
-  color: var(--bordo);
-}
-
-button.chip.pelny {
-  background: var(--bordo);
-  color: var(--tlo);
-}
-
-/* 44 px obszaru dotyku przy niższym chipie */
-button.chip::after {
+/* większy obszar dotyku przy niższych przyciskach */
+.chip::after,
+.przycisk-dzis::after,
+.wpis::after {
   content: '';
   position: absolute;
-  inset: -8px -3px;
+  inset: -7px 0;
 }
 
-.chip.okres {
-  border-color: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--bordo);
-  border: 0;
-}
-
-.naglowek {
-  margin: 10px 0 16px;
-}
-
-.szeroka .naglowek,
-.szeroka .chipy {
-  padding: 0 16px;
+.okres {
+  font-size: 13px;
+  color: var(--tekst-2);
+  white-space: nowrap;
 }
 
 .naglowek-wiersz {
   display: flex;
   align-items: center;
-  gap: 4px;
+  margin-top: 18px;
 }
 
 .tytul {
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: 44px;
-  line-height: 0.95;
+  font-family: var(--font-okragly);
+  font-size: 36px;
+  line-height: 1.2;
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.01em;
 }
 
-.podtytul {
-  margin: 6px 0 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--nauczyciel);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+.tytul span {
+  display: inline-block;
+  animation: tytul 0.35s var(--plynnie);
+}
+
+/* mały tytuł u góry po przewinięciu, jak w aplikacjach iOS */
+.pasek-gorny {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: calc(var(--safe-t) + 10px) 16px 11px;
+  text-align: center;
+  font-family: var(--font-okragly);
+  font-size: 17px;
+  font-weight: 700;
+  background: var(--pasek-kart);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 0.5px 0 var(--linia);
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+  transition: transform 0.3s var(--plynnie), opacity 0.2s;
+}
+
+.pasek-gorny.widoczny {
+  opacity: 1;
+  transform: none;
 }
 
 .strzalka {
@@ -191,224 +375,503 @@ button.chip::after {
   display: grid;
   place-items: center;
   flex: none;
-  color: var(--bordo);
+  color: var(--akcent);
+}
+
+.naglowek-wiersz .strzalka:last-child {
+  margin-right: -10px;
+}
+
+.strzalka {
+  transition: background 0.2s, transform 0.35s var(--sprezyna);
 }
 
 .strzalka:active {
-  background: var(--karta);
+  background: var(--wypelnienie);
+  transform: scale(0.86);
+}
+
+.podtytul {
+  margin-top: 2px;
+  min-height: 24px;
+  font-size: 15px;
+  color: var(--tekst-2);
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  flex-wrap: wrap;
 }
 
 .przycisk-dzis {
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: var(--karta);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--bordo);
   position: relative;
-}
-
-/* powiększony obszar dotyku dla małych przycisków */
-.przycisk-dzis::after,
-.wpis::after {
-  content: '';
-  position: absolute;
-  inset: -8px -4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--akcent);
 }
 
 /* ---------- Odliczanie ---------- */
 
 .odliczanie {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 12px;
-  background: var(--bordo);
-  color: var(--tlo);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  margin-bottom: 14px;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 148px;
+  background: linear-gradient(120deg, #a3164a, #cf356f 45%, #b32468 75%, #a3164a);
+  background-size: 260% 100%;
+  color: #fff;
+  border-radius: 28px;
+  padding: 18px 18px 18px 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 12px 32px rgba(190, 35, 90, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  animation: wynurz 0.65s var(--sprezyna) backwards, przelew 12s ease-in-out infinite alternate;
 }
 
-.odliczanie-czas {
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+/* smuga światła przesuwająca się po karcie */
+.odliczanie::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  bottom: -50%;
+  left: 0;
+  width: 70px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transform: translateX(-160px) rotate(18deg);
+  animation: blask 6s ease-in-out 0.9s infinite;
+  pointer-events: none;
 }
 
 .odliczanie-opis {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.25;
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .odliczanie-opis small {
-  display: block;
-  opacity: 0.75;
+  font-size: 13px;
   font-weight: 500;
+  line-height: 1.35;
 }
 
-/* ---------- Wiersz lekcji ---------- */
+.odliczanie-opis b {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.25;
+}
 
-.lista-lekcji {
+.odliczanie.koniec b {
+  font-family: var(--font-okragly);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.odliczanie.koniec small {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.odliczanie.koniec .kot {
+  width: 112px;
+  height: 128px;
+  margin: 0 0 -24px;
+}
+
+.odliczanie-czas {
+  display: inline-flex;
+  overflow: hidden;
+  font-family: var(--font-okragly);
+  font-size: 54px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* „2 h 10 min” */
+.odliczanie-czas.dlugi {
+  font-size: 34px;
+  line-height: 1.5;
+}
+
+.odliczanie-czas span {
+  animation: cyfra 0.45s var(--sprezyna);
+}
+
+.pierscien {
+  position: relative;
+  flex: none;
+  width: 108px;
+  height: 108px;
+  display: grid;
+  place-items: center;
+}
+
+.pierscien svg:not(.lucide) {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.pierscien circle:not(.lucide *) {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 9;
+}
+
+.pierscien .luk.luk {
+  stroke: #fff;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.65));
+  animation: rysuj-luk 1.3s var(--plynnie) 0.2s backwards;
+  transition: stroke-dashoffset 1s linear;
+}
+
+.pierscien > span {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.18);
+  animation: wyskocz 0.7s var(--sprezyna) 0.35s backwards, oddech 3s ease-in-out 1.1s infinite;
+}
+
+.iskry {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.iskry i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  animation: iskra 3.4s ease-in-out infinite;
+}
+
+.iskry i:nth-child(1) { left: 8%; top: 84%; }
+.iskry i:nth-child(2) { left: 30%; top: 12%; animation-delay: 0.5s; }
+.iskry i:nth-child(3) { left: 52%; top: 76%; animation-delay: 1.1s; scale: 0.7; }
+.iskry i:nth-child(4) { left: 61%; top: 20%; animation-delay: 1.7s; }
+.iskry i:nth-child(5) { left: 94%; top: 14%; animation-delay: 2.1s; scale: 0.8; }
+.iskry i:nth-child(6) { left: 96%; top: 82%; animation-delay: 2.6s; }
+.iskry i:nth-child(7) { left: 44%; top: 48%; animation-delay: 3s; scale: 0.6; }
+
+/* ---------- Pasek tygodnia ---------- */
+
+.pasek-tygodnia {
+  --w: 0;
+  position: relative;
+  margin: -2px 0 18px;
+}
+
+.pasek-tygodnia > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.zaznaczenie {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / 7);
+  transform: translateX(calc(100% * var(--w)));
+  transition: transform 0.5s var(--sprezyna);
+}
+
+.zaznaczenie::before {
+  content: '';
+  position: absolute;
+  inset: 0 3px;
+  border-radius: 18px;
+  background: var(--gradient);
+  box-shadow: 0 6px 16px rgba(190, 35, 90, 0.35);
+}
+
+.pasek-tygodnia button {
+  height: 66px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  padding-top: 9px;
+  transition: color 0.25s, transform 0.35s var(--sprezyna);
+}
+
+.pasek-tygodnia button:active {
+  transform: scale(0.86);
+}
+
+.pasek-tygodnia small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tekst-2);
+  transition: color 0.25s;
+}
+
+.pasek-tygodnia b {
+  font-family: var(--font-okragly);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.pasek-tygodnia .wolny b {
+  font-weight: 500;
+  color: var(--tekst-2);
+}
+
+.pasek-tygodnia .dzis:not(.wybrany) b {
+  color: var(--akcent);
+}
+
+.pasek-tygodnia .wybrany :is(b, small) {
+  color: #fff;
+}
+
+.pasek-tygodnia .kropki {
+  margin-top: 1px;
+}
+
+.pasek-tygodnia .kropka {
+  width: 5px;
+  height: 5px;
+}
+
+.pasek-tygodnia .wybrany .kropka {
+  background: #fff;
+}
+
+/* ---------- Kafelki przedmiotów ---------- */
+
+.kafelek {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--s) 72%, #fff), var(--s) 75%);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--s) 36%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.kafelek.maly {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+.wiersz .kafelek:not(.maly) {
+  animation: wyskocz 0.6s var(--sprezyna) 0.18s backwards;
+}
+
+.wiersz.teraz .kafelek:not(.maly) {
+  animation: wyskocz 0.6s var(--sprezyna) backwards, oddech 2.4s ease-in-out 1s infinite;
+}
+
+/* ---------- Lista lekcji (jedna grupa z liniami) ---------- */
+
+.lista-lekcji,
+.grupa-listy {
+  box-shadow: var(--cien);
+  background: var(--karta);
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 
 .wiersz {
+  position: relative;
   display: grid;
-  grid-template-columns: 76px 1fr;
+  grid-template-columns: 80px 1fr;
   align-items: stretch;
-  gap: 4px;
+}
+
+.wiersz + .wiersz::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 80px;
+  right: 0;
+  height: 0.5px;
+  background: var(--linia);
+}
+
+.wiersz.teraz {
+  background: var(--akcent-lekki);
+}
+
+/* linia na dole bieżącej lekcji pokazuje jej upływ */
+.wiersz.teraz::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--gradient);
+  transform-origin: left;
+  width: calc(100% * var(--p));
+  animation: rosnij 1.1s var(--plynnie) 0.3s backwards;
+  transition: width 1s linear;
+  pointer-events: none;
+}
+
+.wiersz.teraz > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* lista układa się wiersz po wierszu */
+.wiersz,
+.pozycja {
+  animation: wiersz 0.55s var(--plynnie) backwards;
+}
+
+:is(.wiersz, .pozycja):nth-child(2) { animation-delay: 51ms; }
+:is(.wiersz, .pozycja):nth-child(3) { animation-delay: 102ms; }
+:is(.wiersz, .pozycja):nth-child(4) { animation-delay: 153ms; }
+:is(.wiersz, .pozycja):nth-child(5) { animation-delay: 204ms; }
+:is(.wiersz, .pozycja):nth-child(6) { animation-delay: 255ms; }
+:is(.wiersz, .pozycja):nth-child(n + 7) { animation-delay: 306ms; }
+
+.wiersz.minela > * {
+  opacity: 0.5;
 }
 
 .godzina {
   display: flex;
-  align-items: center;
   gap: 8px;
-  padding-left: 2px;
+  padding: 13px 0 12px 12px;
 }
 
 .numer {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--bordo);
-  color: var(--tlo);
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  font-weight: 800;
   flex: none;
+  width: 9px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--tekst-2);
 }
 
 .czasy {
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
   font-variant-numeric: tabular-nums;
 }
 
 .czasy span {
   display: block;
-  color: var(--nauczyciel);
-  font-weight: 650;
-}
-
-.wiersz.minela {
-  opacity: 0.55;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--tekst-2);
 }
 
 /* ---------- Karta lekcji ---------- */
 
-.karta {
+.karta,
+.paski {
   position: relative;
-  background: var(--karta);
-  border-radius: var(--radius);
-  padding: 12px 14px;
-  min-height: 64px;
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
   text-align: left;
-  width: 100%;
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
-  transition: transform 0.12s;
 }
 
-.karta:active {
-  transform: scale(0.985);
+.karta {
+  min-height: 60px;
+  padding: 12px 14px 12px 0;
 }
 
-.karta.odwolana-cala {
-  background: color-mix(in srgb, var(--karta) 55%, transparent);
+.wiersz .karta,
+.wiersz .paski,
+.siatka-tygodnia .karta,
+.kolumna-studia .karta {
+  transition: transform 0.35s var(--sprezyna);
 }
 
-.karta.aktualna {
-  box-shadow: 0 0 0 2.5px var(--bordo);
+.wiersz .karta:active,
+.wiersz .paski:active,
+.siatka-tygodnia .karta:active,
+.kolumna-studia .karta:active {
+  transform: scale(0.97);
+}
+
+.znacznik-teraz i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--akcent);
+  animation: puls 1.8s ease-out infinite;
 }
 
 .znacznik-teraz {
-  position: absolute;
-  top: -9px;
-  right: 12px;
-  background: var(--bordo);
-  color: var(--tlo);
-  font-size: 11px;
-  font-weight: 750;
-  padding: 2px 8px;
-  border-radius: 999px;
-  letter-spacing: 0.02em;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--akcent);
+  margin-bottom: 2px;
 }
 
-.zajecia {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: end;
-  column-gap: 10px;
+.karta .zajecia {
+  display: flex;
+  align-items: center;
+  gap: 11px;
 }
 
-.zajecia + .zajecia {
-  border-top: 1.5px dashed var(--linia);
-  margin-top: 7px;
-  padding-top: 7px;
+.karta .zajecia > div {
+  flex: 1;
 }
 
-.zajecia.bez-grupy {
-  grid-template-columns: 1fr auto;
+.karta .zajecia + .zajecia {
+  margin-top: 10px;
 }
 
-/* Studia: forma zajęć nad przedmiotem zamiast pigułki z boku */
-.zajecia:has(.forma) {
-  grid-template-columns: 1fr auto;
-}
-
-.zajecia .forma {
-  grid-column: 1 / -1;
-  justify-self: start;
-  margin-bottom: 4px;
+.zajecia .gr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tekst-2);
+  margin-bottom: 1px;
 }
 
 .przedmiot {
-  font-size: 18px;
-  font-weight: 750;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-}
-
-.grupy .przedmiot {
-  font-size: 16px;
+  text-wrap: balance;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 
 .nauczyciel {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--nauczyciel);
-  margin-top: 2px;
+  font-size: 14px;
+  color: var(--tekst-2);
+  line-height: 1.35;
+  margin-top: 1px;
 }
 
 .sala {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--sala);
-  white-space: nowrap;
-  padding-bottom: 1px;
-}
-
-.gr {
-  align-self: center;
-  background: var(--tlo);
-  color: var(--sala);
-  font-size: 11px;
-  font-weight: 700;
-  border-radius: 999px;
-  padding: 2px 8px;
+  font-size: 15px;
+  color: var(--tekst-2);
   white-space: nowrap;
 }
 
@@ -416,77 +879,115 @@ button.chip::after {
 .zajecia.odwolana .nauczyciel,
 .zajecia.odwolana .sala {
   text-decoration: line-through;
-  text-decoration-thickness: 2px;
-  opacity: 0.45;
+  color: var(--tekst-2);
 }
 
-.zajecia.odwolana {
-  filter: grayscale(1);
+.zajecia.odwolana .przedmiot {
+  font-weight: 500;
+}
+
+.zajecia.odwolana .kafelek {
+  filter: grayscale(0.8);
+  opacity: 0.5;
 }
 
 .etykieta-zmiany {
-  display: inline-block;
-  font-size: 10.5px;
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--sala);
-  margin-bottom: 1px;
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t-zmiana);
 }
 
-/* ---------- Świetlica i dni wolne: paski ---------- */
+/* ---------- Świetlica i dni wolne ---------- */
 
 .paski {
-  background: var(--paski);
-  border-radius: var(--radius);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 64px;
-  padding: 10px;
-  text-align: center;
-  width: 100%;
-  -webkit-touch-callout: none;
-  user-select: none;
-  -webkit-user-select: none;
+  padding: 12px 14px 12px 0;
+  min-height: 48px;
 }
 
-.pigulka {
-  background: color-mix(in srgb, var(--karta) 80%, transparent);
-  border-radius: 999px;
-  padding: 7px 16px;
-  font-size: 16px;
-  font-weight: 750;
-  letter-spacing: -0.01em;
+.paski .pigulka {
+  font-size: 17px;
+  color: var(--tekst-2);
 }
 
 .paski small {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--nauczyciel);
+  font-size: 14px;
+  color: var(--tekst-2);
+}
+
+.wiersz .paski {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0 11px;
+}
+
+.wiersz .paski small {
+  position: absolute;
+  right: 14px;
+  top: 22px;
 }
 
 .paski.duze {
-  min-height: 180px;
-  gap: 10px;
-  padding: 24px 16px;
+  align-items: center;
+  text-align: center;
+  background: var(--karta);
+  border-radius: var(--radius);
+  min-height: 150px;
+  box-shadow: var(--cien);
+  gap: 4px;
+  padding: 28px 20px;
 }
 
 .paski.duze .pigulka {
   font-size: 13px;
-  padding: 5px 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  color: var(--akcent);
+}
+
+.kot {
+  position: relative;
+  flex: none;
+  width: 150px;
+  height: 158px;
+  margin-bottom: 12px;
+  transform-origin: 50% 100%;
+}
+
+.kot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 50% 100%;
+  animation: kot-wejscie 0.8s var(--sprezyna) 0.1s backwards, kot 3.6s ease-in-out 0.9s infinite;
+}
+
+/* poświata za kotkiem */
+.paski .kot::before {
+  content: '';
+  position: absolute;
+  inset: -14px -24px -4px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--kolo), transparent);
+  animation: oddech 3.6s ease-in-out infinite;
+}
+
+.paski .kot img {
+  position: relative;
 }
 
 .paski.duze h2 {
+  font-family: var(--font-okragly);
   margin: 0;
-  font-size: 28px;
-  line-height: 1.05;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.paski.duze small {
+  font-size: 15px;
 }
 
 /* ---------- Wpisy ---------- */
@@ -495,222 +996,243 @@ button.chip::after {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .wpis {
   position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  display: block;
   width: 100%;
   text-align: left;
-  padding: 7px 10px;
-  border-radius: 10px;
-  font-size: 13.5px;
-  font-weight: 550;
-  line-height: 1.3;
-  background: var(--notatka);
-  color: var(--bordo);
+  padding: 7px 10px 8px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1.35;
+  background: color-mix(in srgb, var(--k) 12%, transparent);
+  overflow-wrap: anywhere;
+  animation: wpis 0.4s var(--sprezyna) backwards;
+  transition: transform 0.35s var(--sprezyna);
 }
 
-.wpis b {
-  font-weight: 750;
+.wpis:active {
+  transform: scale(0.97);
+}
+
+.wpis::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--k);
 }
 
 .wpis .typ {
-  flex: none;
-  font-size: 10.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding-top: 2px;
-}
-
-.wpis.sprawdzian {
-  background: var(--bordo);
-  color: var(--tlo);
-}
-
-.wpis.wydarzenie {
-  background: var(--cieply);
-}
-
-.wpis.wolne {
-  background: var(--paski);
-}
-
-.wpis.zmiana {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--sala);
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t);
 }
 
 .sekcja-wpisow {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .wpis.duzy {
-  padding: 12px 14px;
+  background: var(--karta);
   border-radius: var(--radius);
-  font-size: 15px;
-  min-height: 44px;
+  box-shadow: var(--cien);
+  padding: 11px 16px 12px 24px;
+  font-size: 17px;
+}
+
+.wpis.duzy::before {
+  left: 12px;
+  top: 13px;
+  bottom: 13px;
+}
+
+.wpis.duzy .typ {
+  font-size: 13px;
 }
 
 .kropki {
   display: flex;
   gap: 3px;
-  flex-wrap: wrap;
 }
 
 .kropka {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--notatka);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bordo) 25%, transparent);
-}
-
-.kropka.sprawdzian {
-  background: var(--bordo);
-  box-shadow: none;
-}
-
-.kropka.wydarzenie {
-  background: var(--cieply);
-  box-shadow: none;
-}
-
-.kropka.zmiana {
-  background: var(--sala);
-  box-shadow: none;
-}
-
-.kropka.wolne {
-  background: var(--paski);
+  background: var(--k);
 }
 
 /* ---------- Teksty pomocnicze ---------- */
 
 .sekcja-tytul {
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  margin: 26px 0 10px;
-  padding-bottom: 6px;
-  border-bottom: 2.5px solid var(--bordo);
+  font-family: var(--font-okragly);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 28px 0 10px;
 }
 
 .sekcja-tytul small {
   display: block;
-  margin-top: 2px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--nauczyciel);
-  letter-spacing: 0;
+  margin-top: 1px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--tekst-2);
 }
 
 .pusto {
-  color: var(--nauczyciel);
-  font-weight: 550;
+  color: var(--tekst-2);
   font-size: 15px;
-  padding: 12px 2px;
+  line-height: 1.4;
+  padding: 2px 0;
 }
 
 .przycisk {
-  min-height: 48px;
+  min-height: 50px;
   padding: 0 20px;
-  border-radius: 14px;
-  background: var(--bordo);
-  color: var(--tlo);
-  font-weight: 750;
-  font-size: 16px;
+  border-radius: var(--radius);
+  background: var(--akcent-tlo);
+  color: #fff;
+  font-weight: 600;
+  font-size: 17px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
 }
 
-.przycisk.jasny {
-  background: var(--karta);
-  color: var(--bordo);
+.akcje .przycisk {
+  transition: transform 0.35s var(--sprezyna);
 }
 
-.przycisk.obrys {
-  background: transparent;
-  color: var(--bordo);
-  box-shadow: inset 0 0 0 1.5px var(--bordo);
+.akcje .przycisk:active {
+  transform: scale(0.96);
+}
+
+.akcje .przycisk:not(.usun) {
+  background: var(--gradient);
+}
+
+:is(.panel, .okno) .przycisk:active {
+  background: var(--wypelnienie);
 }
 
 .przycisk.usun {
-  background: transparent;
-  color: #a3243b;
-  box-shadow: inset 0 0 0 1.5px #a3243b;
-}
-
-.przycisk:disabled {
-  opacity: 0.5;
+  background: var(--karta);
+  color: var(--t-sprawdzian);
 }
 
 /* ---------- Pasek kart ---------- */
 
+/* Pływająca szklana kapsuła; podświetlenie przejeżdża pod wybraną kartę. */
 .tabbar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: max(12px, var(--safe-l));
+  right: max(12px, var(--safe-r));
+  bottom: var(--tabbar-dol);
   z-index: 20;
-  display: flex;
-  justify-content: space-around;
-  padding: 6px calc(var(--safe-r) + 6px) calc(var(--safe-b) + 6px) calc(var(--safe-l) + 6px);
-  background: color-mix(in srgb, var(--karta) 88%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-top: 1px solid var(--linia);
+  max-width: 480px;
+  height: var(--tabbar);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 5px;
+  border-radius: 31px;
+  background: var(--pasek-kart);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  box-shadow: var(--cien-duzy), inset 0 0 0 0.5px var(--linia);
+}
+
+.podswietlenie {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 5);
+  transform: translateX(calc(100% * var(--i)));
+  transition: transform 0.5s var(--sprezyna);
+}
+
+/* w ruchu rozciąga się jak kropla */
+.podswietlenie i {
+  display: block;
+  height: 100%;
+  border-radius: 26px;
+  background: var(--gradient);
+  box-shadow: 0 4px 14px rgba(190, 35, 90, 0.35);
+  animation: kropla 0.5s ease-out;
 }
 
 .tab {
-  flex: 1;
-  min-height: 52px;
-  max-width: 96px;
+  position: relative;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  font-size: 11px;
-  font-weight: 650;
-  color: var(--sala);
-  border-radius: 12px;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: var(--tekst-2);
+  transition: color 0.2s;
+}
+
+.tab svg {
+  transition: transform 0.35s var(--sprezyna);
+}
+
+.tab:active svg {
+  transform: scale(0.84);
 }
 
 .tab.aktywna {
-  color: var(--bordo);
+  color: #fff;
 }
 
 .tab.aktywna svg {
-  stroke-width: 2.4;
+  animation: ikona 0.45s var(--sprezyna);
 }
 
 .fab {
   position: fixed;
   z-index: 21;
-  right: calc(var(--safe-r) + 18px);
-  bottom: calc(var(--safe-b) + var(--tabbar) + 18px);
-  width: 58px;
-  height: 58px;
+  right: calc(var(--safe-r) + 16px);
+  bottom: calc(var(--tabbar-dol) + var(--tabbar) + 14px);
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  background: var(--bordo);
-  color: var(--tlo);
+  background: var(--gradient);
+  color: #fff;
   display: grid;
   place-items: center;
-  box-shadow: 0 6px 18px rgba(74, 36, 49, 0.28);
+  box-shadow: 0 6px 20px rgba(190, 35, 90, 0.4);
+  animation: fab 0.45s var(--sprezyna);
+  transition: transform 0.35s var(--sprezyna);
+}
+
+.fab svg {
+  transition: transform 0.4s var(--sprezyna);
 }
 
 .fab:active {
-  transform: scale(0.94);
+  transform: scale(0.88);
+}
+
+.fab.otwarty svg {
+  transform: rotate(135deg);
 }
 
 /* ---------- Tydzień ---------- */
@@ -719,8 +1241,7 @@ button.chip::after {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 8px;
+  scroll-padding-left: 80px;
   scrollbar-width: none;
 }
 
@@ -730,10 +1251,8 @@ button.chip::after {
 
 .siatka-tygodnia {
   display: grid;
-  grid-template-columns: 84px repeat(5, 200px);
-  grid-auto-rows: auto;
-  column-gap: 8px;
-  row-gap: 8px;
+  grid-template-columns: 72px repeat(5, 200px);
+  gap: 6px 8px;
   width: max-content;
   padding-right: 16px;
 }
@@ -744,213 +1263,264 @@ button.chip::after {
   left: 0;
   z-index: 3;
   background: var(--tlo);
-  padding-left: 12px;
   /* zakrywa odstępy siatki, żeby karty nie prześwitywały pod kolumną godzin */
-  margin-right: -8px;
-  box-shadow: 0 -8px 0 var(--tlo), 8px 0 0 var(--tlo), 8px -8px 0 var(--tlo);
+  box-shadow: 0 -6px 0 var(--tlo), 8px 0 0 var(--tlo), 8px -6px 0 var(--tlo);
 }
 
-.siatka-tygodnia .rog {
-  position: sticky;
-  left: 0;
-  z-index: 3;
-  background: var(--tlo);
-  padding-left: 12px;
-  margin-right: -8px;
+.siatka-tygodnia .godzina {
+  padding: 9px 0 0 16px;
 }
 
-.siatka-tygodnia .rog {
-  z-index: 4;
+.siatka-tygodnia .numer {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.siatka-tygodnia .czasy {
+  font-size: 13px;
+}
+
+.siatka-tygodnia .czasy span {
+  font-size: 12px;
 }
 
 .naglowek-dnia {
   scroll-snap-align: start;
-  scroll-margin-left: 92px;
-  font-size: 17px;
-  font-weight: 750;
-  letter-spacing: -0.015em;
-  padding: 0 2px 6px;
-  border-bottom: 2.5px solid var(--bordo);
+  min-height: 36px;
+  padding: 0 4px 4px;
+  font-size: 15px;
+  font-weight: 600;
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  text-align: left;
+  align-items: center;
 }
 
 .naglowek-dnia-nazwa {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--bordo) !important;
-  font-size: inherit !important;
-  font-weight: inherit !important;
 }
 
-.naglowek-dnia span {
+.naglowek-dnia > span:last-child {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--nauczyciel);
+  font-weight: 400;
+  color: var(--tekst-2);
 }
 
 .naglowek-dnia.dzis {
-  color: var(--bordo);
+  color: var(--akcent);
 }
 
 .naglowek-dnia.dzis > span:last-child {
-  background: var(--bordo);
-  color: var(--tlo);
+  background: var(--akcent-tlo);
+  color: #fff;
+  font-weight: 600;
   border-radius: 999px;
-  padding: 1px 7px;
+  padding: 2px 8px;
 }
 
-.siatka-tygodnia .karta {
-  min-height: 74px;
-  padding: 10px 12px;
+.siatka-tygodnia .karta,
+.siatka-tygodnia .paski,
+.kolumna-studia .karta,
+.kolumna-studia .paski {
+  background: var(--karta);
+  border-radius: 13px;
+  padding: 9px 12px;
+  min-height: 56px;
+  box-shadow: 0 1px 3px rgba(150, 50, 85, 0.06);
 }
 
-.siatka-tygodnia .przedmiot {
-  font-size: 15.5px;
+/* każdy przedmiot to osobny blok w swoim kolorze */
+.siatka-tygodnia .karta,
+.kolumna-studia .karta {
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
 }
 
-.siatka-tygodnia .grupy .przedmiot {
-  font-size: 13.5px;
+:is(.siatka-tygodnia, .kolumna-studia) .karta .zajecia {
+  position: relative;
+  flex: 1;
+  align-items: flex-start;
+  margin: 0;
+  padding: 9px 11px 9px 17px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--s) 15%, var(--karta));
 }
 
-.siatka-tygodnia .nauczyciel,
-.siatka-tygodnia .sala {
-  font-size: 11px;
+:is(.siatka-tygodnia, .kolumna-studia) .karta .zajecia::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 10px;
+  bottom: 10px;
+  width: 3.5px;
+  border-radius: 2px;
+  background: var(--s);
 }
 
-.siatka-tygodnia .gr {
-  font-size: 10px;
-  padding: 1px 6px;
+:is(.siatka-tygodnia, .kolumna-studia) .zajecia.odwolana {
+  opacity: 0.55;
 }
 
-.siatka-tygodnia .zajecia {
-  column-gap: 6px;
+.siatka-tygodnia > *,
+.kolumna-studia {
+  animation: wiersz 0.5s var(--sprezyna) backwards;
 }
 
-.siatka-tygodnia .paski {
-  min-height: 74px;
+.siatka-tygodnia > :nth-child(5n + 2) { animation-delay: 40ms; }
+.siatka-tygodnia > :nth-child(5n + 3) { animation-delay: 80ms; }
+.siatka-tygodnia > :nth-child(5n + 4) { animation-delay: 204ms; }
+.kolumna-studia:nth-child(2) { animation-delay: 153ms; }
+.kolumna-studia:nth-child(3) { animation-delay: 306ms; }
+
+/* przyklejona kolumna godzin nie może mieć własnej animacji przesunięcia */
+.siatka-tygodnia > :is(.kol-godzin, .rog) {
+  animation: pojaw 0.4s backwards;
+}
+
+.siatka-tygodnia .paski:not(.kolumna-wolna) {
+  background: var(--wypelnienie);
 }
 
 .siatka-tygodnia .pigulka {
   font-size: 14px;
-  padding: 6px 14px;
 }
 
-.siatka-tygodnia .kropki {
+.siatka-tygodnia .przedmiot,
+.kolumna-studia .przedmiot {
+  font-size: 15px;
+}
+
+.siatka-tygodnia .nauczyciel,
+.siatka-tygodnia .sala,
+.kolumna-studia .nauczyciel,
+.kolumna-studia .sala {
+  font-size: 13px;
+}
+
+.karta > .kropki,
+.paski > .kropki {
   position: absolute;
-  top: 7px;
-  right: 8px;
+  z-index: 1;
+  bottom: 9px;
+  right: 10px;
 }
 
-.kolumna-wolna {
-  grid-row: 2 / span 8;
+.siatka-tygodnia .kolumna-wolna,
+.kolumna-studia .paski {
+  align-items: center;
+  text-align: center;
+  gap: 2px;
 }
 
-.kolumna-wolna.paski {
-  gap: 8px;
+.kolumna-wolna .pigulka,
+.kolumna-studia .pigulka {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t-wolne);
 }
 
-.kolumna-wolna .pigulka {
-  font-size: 12px !important;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.kolumna-wolna h3 {
+.paski h3 {
   margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 /* Studia: kolumny tylko z dniami zjazdu */
 .kolumny-studia {
   position: relative;
   display: flex;
-  gap: 10px;
+  gap: 12px;
   width: max-content;
   padding: 0 16px;
 }
 
-.kolumna-studia {
-  width: 268px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  scroll-snap-align: start;
-  scroll-margin-left: 16px;
+.tydzien-przewijanie:has(.kolumny-studia) {
+  scroll-padding-left: 16px;
 }
 
-.blok-studia {
+.kolumna-studia {
+  width: 272px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 10px;
+  scroll-snap-align: start;
+}
+
+.kolumna-studia .naglowek-dnia {
+  scroll-snap-align: none;
 }
 
 .czas-studia {
+  display: block;
   font-size: 13px;
-  font-weight: 800;
-  padding-left: 4px;
+  color: var(--tekst-2);
+  padding: 0 0 4px 4px;
   font-variant-numeric: tabular-nums;
-}
-
-.kolumna-studia .karta .kropki {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-}
-
-.kolumna-studia .przedmiot {
-  font-size: 15px;
 }
 
 /* ---------- Miesiąc ---------- */
 
 .siatka-miesiaca {
+  box-shadow: var(--cien);
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
+  gap: 4px;
+  background: var(--karta);
+  border-radius: var(--radius);
+  padding: 12px 8px 8px;
 }
 
 .dzien-tyg {
   text-align: center;
   font-size: 12px;
-  font-weight: 700;
-  color: var(--nauczyciel);
+  font-weight: 500;
+  color: var(--tekst-2);
   padding-bottom: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .komorka {
-  position: relative;
-  min-height: 62px;
-  border-radius: 12px;
-  background: var(--karta);
-  padding: 6px 5px 5px;
+  min-width: 0;
+  min-height: 50px;
+  border-radius: 10px;
+  padding: 4px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.komorka.weekend {
-  background: color-mix(in srgb, var(--karta) 45%, transparent);
+.komorka {
+  animation: komorka 0.5s var(--sprezyna) var(--d, 0ms) backwards;
+  transition: transform 0.35s var(--sprezyna);
+}
+
+.komorka:active {
+  background: var(--wypelnienie);
+  transform: scale(0.88);
+}
+
+.komorka .kropka {
+  animation: kropka 0.45s var(--sprezyna) 0.15s backwards;
+}
+
+.komorka.weekend .nr {
+  color: var(--tekst-2);
 }
 
 .komorka.wolny {
-  background: var(--paski);
+  background: color-mix(in srgb, var(--k-wolne) 24%, transparent);
 }
 
 .komorka.zajecia {
-  box-shadow: inset 0 -4px 0 var(--bordo);
+  background: var(--akcent-lekki);
 }
 
 .komorka.poza {
@@ -958,111 +1528,89 @@ button.chip::after {
 }
 
 .komorka .nr {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 14.5px;
-  font-weight: 750;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
 }
 
 .komorka.dzis .nr {
-  background: var(--bordo);
-  color: var(--tlo);
-}
-
-.komorka .kropki {
-  justify-content: center;
+  animation: kropka 0.5s var(--sprezyna) backwards;
+  background: var(--gradient);
+  color: #fff;
+  font-weight: 600;
 }
 
 .legenda {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-top: 16px;
+  gap: 6px 14px;
+  margin: 12px 4px 0;
   font-size: 13px;
-  font-weight: 600;
-  color: var(--nauczyciel);
+  color: var(--tekst-2);
 }
 
 .legenda span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-}
-
-.kropka.zjazd {
-  border-radius: 2px;
-  height: 4px !important;
-  background: var(--bordo);
-  box-shadow: none;
-}
-
-.legenda .kropka {
-  width: 12px;
-  height: 12px;
+  gap: 5px;
 }
 
 /* ---------- Lista nadchodzących ---------- */
 
 .pozycja {
+  position: relative;
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: center;
   width: 100%;
   text-align: left;
-  background: var(--karta);
-  border-radius: var(--radius);
-  padding: 10px 14px 10px 10px;
+  padding: 11px 16px 11px 14px;
   min-height: 64px;
 }
 
-.pozycja + .pozycja {
-  margin-top: 8px;
+.pozycja:active {
+  background: var(--wypelnienie);
 }
 
+.pozycja + .pozycja::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 76px;
+  right: 0;
+  height: 0.5px;
+  background: var(--linia);
+}
+
+/* jak ikona Kalendarza: skrót miesiąca nad numerem dnia */
 .data-blok {
   flex: none;
-  width: 50px;
+  width: 48px;
   height: 50px;
-  border-radius: 12px;
-  background: var(--tlo);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--k) 15%, transparent);
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
   justify-content: center;
-  line-height: 1;
+  line-height: 1.1;
+  animation: wyskocz 0.55s var(--sprezyna) 0.1s backwards;
 }
 
 .data-blok b {
-  font-size: 20px;
-  font-weight: 800;
+  font-family: var(--font-okragly);
+  font-size: 22px;
+  font-weight: 700;
 }
 
 .data-blok span {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--sala);
-  margin-top: 2px;
-}
-
-.pozycja.sprawdzian .data-blok {
-  background: var(--bordo);
-  color: var(--tlo);
-}
-
-.pozycja.wydarzenie .data-blok {
-  background: var(--cieply);
-}
-
-.pozycja.zjazd .data-blok {
-  background: var(--bordo);
-  color: var(--tlo);
-}
-
-.pozycja.wolne .data-blok {
-  background: var(--paski);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t);
 }
 
 .pozycja-tresc {
@@ -1070,73 +1618,83 @@ button.chip::after {
   min-width: 0;
 }
 
-.pozycja-tresc .przedmiot {
-  font-size: 16.5px;
-}
-
 .za-ile {
   flex: none;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--sala);
+  font-size: 14px;
+  color: var(--tekst-2);
 }
 
 /* ---------- Ustawienia ---------- */
 
 .panel {
-  background: var(--karta);
-  border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 12px;
+  animation: wiersz 0.55s var(--plynnie) backwards;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 28px;
 }
 
 .panel h3 {
-  margin: 0 0 4px;
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  margin: 0 0 8px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tekst-2);
 }
 
+/* opis pod grupą, jak w Ustawieniach iOS */
 .panel p {
-  margin: 0 0 12px;
-  font-size: 14px;
-  color: var(--nauczyciel);
-  font-weight: 500;
+  order: 1;
+  margin: 8px 16px 0;
+  font-size: 13px;
+  color: var(--tekst-2);
   line-height: 1.4;
 }
 
-.panel .przyciski {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.panel h3 + p:last-child {
+  margin-top: 0;
 }
 
-.segmenty {
-  display: flex;
-  background: var(--tlo);
-  border-radius: 14px;
-  padding: 4px;
-  gap: 4px;
+.panel .przyciski {
+  background: var(--karta);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.panel .przycisk {
+  position: relative;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0 16px;
+  background: var(--karta);
+  color: var(--akcent);
+  font-weight: 400;
+}
+
+.panel .przyciski .przycisk {
+  border-radius: 0;
+}
+
+.panel .przycisk + .przycisk::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 0.5px;
+  background: var(--linia);
 }
 
 .segmenty button {
-  flex: 1;
-  min-height: 44px;
-  border-radius: 10px;
-  font-weight: 700;
+  position: relative;
+  min-height: 40px;
+  border-radius: 7px;
+  font-weight: 500;
   font-size: 15px;
-  color: var(--nauczyciel);
   padding: 0 6px;
 }
 
 .segmenty button.wybrany {
-  background: var(--bordo);
-  color: var(--tlo);
-}
-
-.segmenty.male button {
-  font-size: 13px;
-  min-height: 40px;
+  font-weight: 600;
 }
 
 /* ---------- Arkusz (formularz) i okna ---------- */
@@ -1145,7 +1703,7 @@ button.chip::after {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(74, 36, 49, 0.35);
+  background: var(--zaslona);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1159,79 +1717,110 @@ button.chip::after {
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--tlo);
-  border-radius: 24px 24px 0 0;
-  padding: 10px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 20px) calc(var(--safe-l) + 16px);
-  animation: wysun 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  border-radius: 28px 28px 0 0;
+  padding: 6px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 20px) calc(var(--safe-l) + 16px);
+  animation: wysun 0.42s cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+.arkusz-gora {
+  touch-action: none;
 }
 
 .uchwyt {
-  width: 40px;
+  width: 36px;
   height: 5px;
   border-radius: 3px;
-  background: var(--pasek);
-  margin: 0 auto 10px;
+  background: var(--tekst-2);
+  opacity: 0.35;
+  margin: 0 auto 6px;
 }
 
 .arkusz-naglowek {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
   margin-bottom: 12px;
 }
 
 .arkusz-naglowek h2 {
+  font-family: var(--font-okragly);
   margin: 0;
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.arkusz-naglowek .strzalka {
+  margin-right: -6px;
+  color: var(--tekst-2);
+}
+
+.arkusz-naglowek .strzalka svg {
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--wypelnienie);
 }
 
 .pole {
   display: block;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  min-width: 0;
 }
 
 .pole > span {
   display: block;
   font-size: 13px;
-  font-weight: 700;
-  color: var(--nauczyciel);
-  margin: 0 0 5px 4px;
+  color: var(--tekst-2);
+  margin: 0 0 6px 14px;
 }
 
 .pole input,
 .pole select,
 .pole textarea {
+  display: block;
   width: 100%;
+  min-width: 0;
   min-height: 48px;
   border: 0;
   border-radius: 12px;
-  background: var(--karta);
+  background-color: var(--karta);
+  transition: box-shadow 0.2s;
   padding: 12px 14px;
-  font-size: 16px; /* 16px = brak auto-zoomu w Safari */
-  font-weight: 550;
+  font-size: 17px; /* min. 16px = brak auto-zoomu w Safari */
   outline: none;
   appearance: none;
   -webkit-appearance: none;
 }
 
+.pole input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.pole ::placeholder {
+  color: var(--tekst-2);
+  opacity: 0.8;
+}
+
 .pole select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234a2431' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 9 4-4 4 4M8 15l4 4 4-4'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 14px center;
+  background-position: right 12px center;
   padding-right: 36px;
+  text-overflow: ellipsis;
 }
 
 .pole textarea {
-  min-height: 88px;
-  resize: vertical;
+  min-height: 92px;
+  line-height: 1.35;
+  resize: none;
 }
 
 .pole input:focus,
 .pole select:focus,
 .pole textarea:focus {
-  box-shadow: 0 0 0 2px var(--bordo);
+  box-shadow: 0 0 0 2px var(--akcent);
 }
 
 .pola-obok {
@@ -1242,9 +1831,9 @@ button.chip::after {
 
 .typy {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   overflow-x: auto;
-  margin: 0 -16px 14px;
+  margin: 0 -16px 16px;
   padding: 2px 16px;
   scrollbar-width: none;
 }
@@ -1254,113 +1843,310 @@ button.chip::after {
 }
 
 .typy button {
+  transition: background-color 0.25s, color 0.25s, transform 0.35s var(--sprezyna);
   flex: none;
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0 15px;
   border-radius: 999px;
-  font-weight: 700;
-  font-size: 14px;
-  box-shadow: inset 0 0 0 1.5px var(--bordo);
+  font-weight: 500;
+  font-size: 15px;
+  background: var(--wypelnienie);
+}
+
+.typy button:active {
+  transform: scale(0.93);
 }
 
 .typy button.wybrany {
-  background: var(--bordo);
-  color: var(--tlo);
+  background: var(--akcent-tlo);
+  color: #fff;
+  font-weight: 600;
+}
+
+.blad {
+  animation: potrzas 0.4s ease-out;
+  color: var(--t-sprawdzian);
+  font-size: 15px;
+  margin: 0 0 12px 14px;
 }
 
 .akcje {
   display: flex;
-  gap: 8px;
-  margin-top: 6px;
+  gap: 10px;
+  margin-top: 8px;
 }
 
 .akcje .przycisk {
   flex: 1;
 }
 
-.okno {
-  margin: auto 20px;
-  width: 100%;
-  max-width: 360px;
-  background: var(--karta);
-  border-radius: 22px;
-  padding: 20px;
-  animation: wysun 0.2s ease-out;
-}
-
 .zaslona.srodek {
   align-items: center;
 }
 
+/* okno jak alert iOS */
+.okno {
+  margin: auto 20px;
+  width: 100%;
+  max-width: 300px;
+  background: var(--uniesione);
+  border-radius: 20px;
+  overflow: hidden;
+  text-align: center;
+  animation: powieksz 0.3s var(--sprezyna);
+}
+
 .okno h3 {
-  margin: 0 0 6px;
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  margin: 20px 18px 4px;
+  font-size: 17px;
+  font-weight: 600;
+  text-wrap: balance;
 }
 
 .okno p {
-  margin: 0 0 16px;
-  color: var(--nauczyciel);
-  font-weight: 500;
+  margin: 0 18px;
+  font-size: 14px;
+  color: var(--tekst-2);
   line-height: 1.4;
 }
 
 .okno .przyciski {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  margin-top: 18px;
 }
 
+.okno .przycisk {
+  min-height: 46px;
+  border-radius: 0;
+  border-top: 0.5px solid var(--linia);
+  background: transparent;
+  color: var(--akcent);
+  font-weight: 400;
+}
+
+.okno .przycisk.glowny {
+  font-weight: 600;
+}
+
+.okno .przycisk.usun {
+  color: var(--t-sprawdzian);
+}
+
+/* Komunikat rozwija się z góry jak Dynamic Island */
 .komunikat {
   position: fixed;
+  top: calc(var(--safe-t) + 10px);
   left: 50%;
-  bottom: calc(var(--safe-b) + var(--tabbar) + 90px);
-  transform: translateX(-50%);
-  z-index: 50;
-  background: var(--bordo);
-  color: var(--tlo);
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-weight: 650;
-  font-size: 14px;
-  white-space: nowrap;
-  animation: pojaw 0.2s;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  min-height: 46px;
+  padding: 10px 20px 10px 14px;
+  border-radius: 24px;
+  background: #33141f;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 10px 34px rgba(74, 20, 42, 0.4);
+  animation: komunikat 2.4s both;
 }
 
-@keyframes pojaw {
-  from {
-    opacity: 0;
-  }
+.komunikat span:only-child {
+  padding-left: 6px;
 }
 
-@keyframes wysun {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
-  }
+.komunikat span {
+  animation: pojaw 0.3s 0.25s backwards;
+}
+
+.ptaszek {
+  flex: none;
+}
+
+.ptaszek circle {
+  fill: #ff5c8f;
+  transform-origin: center;
+  animation: kropka 0.5s var(--sprezyna) 0.25s backwards;
+}
+
+.ptaszek path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 18;
+  animation: rysuj 0.4s ease-out 0.5s backwards;
+}
+
+/* ---------- Efekty ---------- */
+
+.konfetti {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.konfetti i {
+  position: absolute;
+}
+
+/* Ekran startowy: kotek wyskakuje, a tło odsłania aplikację kołem. */
+.start {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 50%, var(--kolo) 0 150px, var(--tlo) 151px);
+  pointer-events: none;
+  animation: start 0.5s cubic-bezier(0.7, 0, 0.9, 0.5) 0.75s both;
+}
+
+.start img {
+  width: 190px;
+  animation: start-kot 1.25s both;
+}
+
+/* Nowy ekran rozlewa się kołem z miejsca stuknięcia */
+.rozlewa::view-transition-old(root) {
+  animation: cofnij 0.65s ease-out both;
+}
+
+.rozlewa::view-transition-new(root) {
+  animation: rozlej 0.65s cubic-bezier(0.4, 0, 0.2, 1) both;
+  mix-blend-mode: normal;
+}
+
+/* Pod wysuniętym arkuszem ekran się cofa */
+.app {
+  transform-origin: 50% var(--sy, 0px);
+  transition: transform 0.45s var(--plynnie);
+}
+
+#root:has(> .zaslona:not(.zamyka):not(.srodek)) > .app {
+  transform: translateY(12px) scale(0.92);
+}
+
+.arkusz > :nth-child(2) { animation: wiersz 0.5s var(--plynnie) 0.1s backwards; }
+
+.pole {
+  animation: wiersz 0.5s var(--plynnie) 0.14s backwards;
+}
+
+.pole + .pole {
+  animation-delay: 0.19s;
+}
+
+.pole + .pole + .pole,
+.akcje {
+  animation: wiersz 0.5s var(--plynnie) 0.24s backwards;
+}
+
+/* Zamykanie arkusza i okna */
+.zaslona.zamyka {
+  animation: zniknij 0.23s ease-in forwards;
+  pointer-events: none;
+}
+
+.zamyka .arkusz {
+  animation: zsun 0.23s ease-in forwards;
+}
+
+.zamyka .okno {
+  animation: zmniejsz 0.16s ease-in forwards;
+}
+
+/* Zmiana karty i daty */
+.widok-z-prawej {
+  animation: zlewa 0.5s var(--plynnie);
+}
+
+.widok-z-lewej {
+  animation: zprawa 0.5s var(--plynnie);
+}
+
+.widok-przyblizenie {
+  animation: przybliz 0.5s var(--plynnie);
 }
 
 .przesun-lewo {
-  animation: zlewa 0.22s ease-out;
+  animation: zlewa 0.5s var(--plynnie);
 }
 
 .przesun-prawo {
-  animation: zprawa 0.22s ease-out;
+  animation: zprawa 0.5s var(--plynnie);
 }
 
-@keyframes zlewa {
-  from {
-    transform: translateX(28px);
-    opacity: 0.2;
-  }
+@keyframes zlewa { from { transform: perspective(900px) translateX(55%) rotateY(26deg) scale(0.92); opacity: 0; } }
+@keyframes zprawa { from { transform: perspective(900px) translateX(-55%) rotateY(-26deg) scale(0.92); opacity: 0; } }
+@keyframes przybliz { from { transform: scale(0.95); opacity: 0; } }
+@keyframes tytul { from { transform: translateY(10px); opacity: 0; } }
+@keyframes wiersz { from { transform: translateY(34px) scale(0.96); opacity: 0; } }
+@keyframes wpis { from { transform: scale(0.92); opacity: 0; } }
+@keyframes kropka { from { transform: scale(0); } }
+@keyframes fab { from { transform: scale(0) rotate(-90deg); } }
+@keyframes cyfra { from { transform: translateY(85%) scale(0.7); opacity: 0; } }
+@keyframes rosnij { from { transform: scaleX(0); } }
+@keyframes pojaw { from { opacity: 0; } }
+@keyframes zniknij { to { opacity: 0; } }
+@keyframes wysun { from { transform: translateY(100%); } }
+@keyframes zsun { to { transform: translateY(100%); } }
+@keyframes powieksz { from { transform: scale(0.86); opacity: 0; } }
+@keyframes zmniejsz { to { transform: scale(0.94); opacity: 0; } }
+@keyframes ikona { 40% { transform: translateY(-3px) scale(1.14); } }
+@keyframes kolysz { to { transform: translate(-22px, 16px) scale(1.06); } }
+@keyframes kot-wejscie { from { transform: translateY(24px) scale(0.7); opacity: 0; } }
+@keyframes kot { 50% { transform: rotate(-2.5deg) scale(1.015); } }
+
+@keyframes puls {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--akcent) 45%, transparent); }
+  70%, to { box-shadow: 0 0 0 7px transparent; }
 }
 
-@keyframes zprawa {
-  from {
-    transform: translateX(-28px);
-    opacity: 0.2;
-  }
+@keyframes potrzas {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@keyframes komunikat {
+  0% { transform: translate(-50%, -80px) scale(0.3, 0.6); opacity: 0; }
+  9% { transform: translate(-50%, 4px) scale(0.5, 0.9); opacity: 1; }
+  17% { transform: translate(-50%, 0) scale(1.05, 0.98); }
+  22%, 86% { transform: translate(-50%, 0); opacity: 1; }
+  92% { transform: translate(-50%, 2px) scale(0.6, 0.85); opacity: 1; }
+  100% { transform: translate(-50%, -80px) scale(0.3, 0.6); opacity: 0; }
+}
+
+@keyframes wynurz { from { transform: translateY(30px) scale(0.9); opacity: 0; } }
+@keyframes przelew { to { background-position: 100% 0; } }
+@keyframes blask { 0%, 55% { transform: translateX(-160px) rotate(18deg); } 85%, 100% { transform: translateX(560px) rotate(18deg); } }
+@keyframes rysuj-luk { from { stroke-dashoffset: var(--obwod); } }
+@keyframes rysuj { from { stroke-dashoffset: 18; } }
+@keyframes wyskocz { from { transform: scale(0) rotate(-35deg); opacity: 0; } }
+@keyframes oddech { 50% { transform: scale(1.07); } }
+@keyframes iskra { 0%, 100% { opacity: 0; transform: translateY(8px) scale(0.3); } 45% { opacity: 0.75; transform: translateY(-6px); } }
+@keyframes komorka { from { transform: scale(0.3); opacity: 0; } }
+@keyframes kropla { 35% { transform: scale(1.28, 0.78); } 70% { transform: scale(0.94, 1.05); } }
+@keyframes rozlej { from { clip-path: circle(0 at var(--vx) var(--vy)); } to { clip-path: circle(var(--vr) at var(--vx) var(--vy)); } }
+@keyframes cofnij { to { transform: scale(0.94); } }
+
+@keyframes start {
+  from { clip-path: circle(100% at 50% 50%); }
+  to { clip-path: circle(0 at 50% 50%); }
+}
+
+@keyframes start-kot {
+  0% { transform: translateY(60px) scale(0.2) rotate(-14deg); opacity: 0; }
+  28% { transform: translateY(-14px) scale(1.08) rotate(3deg); opacity: 1; }
+  42%, 62% { transform: none; }
+  100% { transform: scale(0.5); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

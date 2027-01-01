@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { ROK_SZKOLNY } from '../data/schoolCalendar'
 import { NAZWA_STUDIOW } from '../data/studia'
 import type { LekcjaWidok } from '../logic/schedule'
 import { opisWpisu } from '../logic/opis'
-import { useLongPress } from '../hooks'
+import { mniejRuchu, useLongPress, usePrzewiniete } from '../hooks'
 import { useApp } from '../kontekst'
 import type { Profil, Wpis } from '../model'
+import { konfetti, rozlej, srodek } from '../efekty'
 import { IkonaDalej, IkonaWstecz } from './Ikony'
+import { Kafelek, kolorPrzedmiotu } from './Przedmiot'
 
 const PROFILE: { id: Profil; etykieta: string }[] = [
-  { id: 'szkola', etykieta: 'klasa 6G' },
+  { id: 'szkola', etykieta: 'Klasa 6G' },
   { id: 'studia', etykieta: 'Studia' },
 ]
 
@@ -25,13 +28,16 @@ export function Chipy() {
             role="tab"
             aria-selected={ustawienia.profil === p.id}
             className={`chip${ustawienia.profil === p.id ? ' pelny' : ''}`}
-            onClick={() => zmienUstawienia({ ...ustawienia, profil: p.id })}
+            onClick={(e) => {
+              if (p.id !== ustawienia.profil)
+                rozlej(...srodek(e.currentTarget), () => zmienUstawienia({ ...ustawienia, profil: p.id }))
+            }}
           >
             {p.etykieta}
           </button>
         ))}
       </div>
-      <span className="chip okres">{ustawienia.profil === 'studia' ? NAZWA_STUDIOW : `rok szkolny ${ROK_SZKOLNY}`}</span>
+      <span className="okres">{ustawienia.profil === 'studia' ? NAZWA_STUDIOW : `Rok szkolny ${ROK_SZKOLNY}`}</span>
     </div>
   )
 }
@@ -46,12 +52,19 @@ export function Naglowek(props: {
   etykietaDalej?: string
 }) {
   const lp = useLongPress(props.onDlugi)
+  const przewiniete = usePrzewiniete(72)
   return (
     <header className="naglowek">
-      <Chipy />
-      <div className="naglowek-wiersz" style={{ marginTop: 14 }}>
-        <h1 className="tytul" {...lp}>
+      {createPortal(
+        <div className={`pasek-gorny${przewiniete ? ' widoczny' : ''}`} aria-hidden="true">
           {props.tytul}
+        </div>,
+        document.body,
+      )}
+      <Chipy />
+      <div className="naglowek-wiersz">
+        <h1 className="tytul" {...lp}>
+          <span key={props.tytul}>{props.tytul}</span>
         </h1>
         {props.onWstecz && (
           <button className="strzalka" onClick={props.onWstecz} aria-label={props.etykietaWstecz ?? 'Wstecz'}>
@@ -120,12 +133,12 @@ export function KartaLekcji(props: {
         tabIndex={0}
         aria-label={`Lekcja ${lekcja.nr}: Świetlica`}
         {...lp}
-        style={{ position: 'relative' }}
       >
+        {!kompakt && <Kafelek przedmiot="Świetlica" />}
         <span className="pigulka" style={odwolana ? { textDecoration: 'line-through', opacity: 0.5 } : undefined}>
           Świetlica
         </span>
-        {!kompakt && <small>sala nr {lekcja.zajecia[0].sala}</small>}
+        {!kompakt && <small>s. {lekcja.zajecia[0].sala}</small>}
         {kropki}
         {pokazWpisy && lekcja.wpisy.length > 0 && (
           <div className="wpisy" style={{ width: '100%' }}>
@@ -147,13 +160,19 @@ export function KartaLekcji(props: {
       aria-label={`${lekcja.od} ${lekcja.zajecia.map((z) => (z.grupa ? `gr ${z.grupa} ` : '') + z.przedmiot).join(', ')}`}
       {...lp}
     >
-      {aktualna && <span className="znacznik-teraz">TERAZ</span>}
+      {aktualna && <span className="znacznik-teraz"><i />Teraz</span>}
       {kropki}
       {lekcja.zajecia.map((z, i) => (
-        <div key={i} className={`zajecia${z.grupa || z.forma ? '' : ' bez-grupy'}${z.odwolana ? ' odwolana' : ''}`}>
-          {z.grupa && <span className="gr">gr {z.grupa}</span>}
-          {z.forma && <span className="gr forma">{z.forma}</span>}
+        <div key={i} className={`zajecia${z.grupa || z.forma ? '' : ' bez-grupy'}${z.odwolana ? ' odwolana' : ''}`} style={kolorPrzedmiotu(z.przedmiot)}>
+          {!kompakt && !z.forma && <Kafelek przedmiot={z.przedmiot} />}
           <div style={{ minWidth: 0 }}>
+            {z.grupa && <span className="gr">Grupa {z.grupa}</span>}
+            {z.forma && (
+              <span className="gr forma">
+                <Kafelek przedmiot={z.przedmiot} maly />
+                {z.forma}
+              </span>
+            )}
             {z.zmiana && <span className="etykieta-zmiany">{z.odwolana ? 'Odwołana' : 'Zastępstwo'}</span>}
             <div className="przedmiot">{z.przedmiot}</div>
             {z.nauczyciel && <div className="nauczyciel">{z.nauczyciel}</div>}
@@ -184,11 +203,41 @@ export function Godzina({ nr, od, doGodz }: { nr: number; od: string; doGodz: st
   )
 }
 
+/** Kotek-rycerz; po stuknięciu podskakuje i sypie serduszkami. */
+export function Kot() {
+  return (
+    <button
+      className="kot"
+      aria-label="Kotek-rycerz"
+      onClick={(e) => {
+        e.stopPropagation()
+        const [x, y] = srodek(e.currentTarget)
+        konfetti(x, y, 22)
+        if (!mniejRuchu())
+          e.currentTarget.animate(
+            [
+              { transform: 'none' },
+              { transform: 'scale(1.12, 0.84)', offset: 0.15 },
+              { transform: 'translateY(-38px) scale(0.94, 1.08) rotate(-6deg)', offset: 0.45 },
+              { transform: 'scale(1.08, 0.9)', offset: 0.75 },
+              { transform: 'none' },
+            ],
+            { duration: 620, easing: 'ease-out' },
+          )
+      }}
+    >
+      <img src={`${import.meta.env.BASE_URL}kot.png`} alt="" />
+    </button>
+  )
+}
+
 export function Paski(props: {
   pigulka: string
   tytul?: string
   podpis?: string
   duze?: boolean
+  /** Kotek-rycerz nad tekstem (dni bez lekcji). */
+  kot?: boolean
   onKlik?: () => void
   className?: string
 }) {
@@ -198,6 +247,7 @@ export function Paski(props: {
       role={props.onKlik ? 'button' : undefined}
       onClick={props.onKlik}
     >
+      {props.kot && <Kot />}
       <span className="pigulka">{props.pigulka}</span>
       {props.tytul && (props.duze ? <h2>{props.tytul}</h2> : <h3>{props.tytul}</h3>)}
       {props.podpis && <small>{props.podpis}</small>}

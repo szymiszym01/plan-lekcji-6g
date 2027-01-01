@@ -7,7 +7,7 @@ const Ikona = ({ children, rozmiar = 24 }: { children: ReactNode; rozmiar?: numb
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth={2}
+    strokeWidth={1.8}
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
@@ -34,7 +34,7 @@ export const IkonaTydzien = () => (
 export const IkonaMiesiac = () => (
   <Ikona>
     <rect x="3" y="4" width="18" height="17" rx="3" />
-    <path d="M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01" strokeWidth={2.6} />
+    <path d="M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01" strokeWidth={2.2} />
   </Ikona>
 )
 
@@ -54,19 +54,19 @@ export const IkonaUstawienia = () => (
 
 export const IkonaPlus = () => (
   <Ikona rozmiar={28}>
-    <path d="M12 5v14M5 12h14" strokeWidth={2.6} />
+    <path d="M12 5v14M5 12h14" strokeWidth={2.2} />
   </Ikona>
 )
 
 export const IkonaWstecz = () => (
   <Ikona>
-    <path d="m15 5-7 7 7 7" strokeWidth={2.6} />
+    <path d="m15 5-7 7 7 7" strokeWidth={2.2} />
   </Ikona>
 )
 
 export const IkonaDalej = () => (
   <Ikona>
-    <path d="m9 5 7 7-7 7" strokeWidth={2.6} />
+    <path d="m9 5 7 7-7 7" strokeWidth={2.2} />
   </Ikona>
 )
 

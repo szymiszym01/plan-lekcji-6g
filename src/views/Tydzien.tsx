@@ -3,10 +3,11 @@ import { Godzina, KartaLekcji, Kropki, Naglowek, Paski } from '../components/Ele
 import { DNI_TYGODNIA, GODZINY } from '../data/timetable'
 import { DNI, dataSlownie, dodajDni, dzienTygodnia, poczatekTygodnia, wielka, zakresSlownie, zISO } from '../logic/dates'
 import { najblizszyDzienZLekcjami, opisDnia } from '../logic/schedule'
-import { useSwipe } from '../hooks'
+import { useKierunek, useSwipe } from '../hooks'
 import { useApp } from '../kontekst'
 import { ETYKIETY_WOLNEGO, type DataISO } from '../model'
 
+/** Szerokość kolumny dnia z odstępem, jak w .siatka-tygodnia. */
 const SZER_KOLUMNY = 200 + 8
 
 export function WidokTydzien(props: { data: DataISO; ustawDate: (d: DataISO) => void }) {
@@ -28,6 +29,7 @@ function TydzienStudia({ data, ustawDate }: { data: DataISO; ustawDate: (d: Data
   )
   const nast = dni.length ? null : najblizszyDzienZLekcjami(dodajDni(poniedzialek, 6), wpisy, ustawienia)
   const przewijanie = useRef<HTMLDivElement>(null)
+  const wjazd = useKierunek(poniedzialek)
 
   // Przewiń do dzisiejszego (lub wybranego) dnia, jeśli jest w tym tygodniu.
   useEffect(() => {
@@ -38,7 +40,7 @@ function TydzienStudia({ data, ustawDate }: { data: DataISO; ustawDate: (d: Data
 
   return (
     <div>
-      <div {...swipe}>
+      <div className="gest" {...swipe}>
         <Naglowek
           tytul="Tydzień"
           onWstecz={() => idz(-1)}
@@ -59,9 +61,10 @@ function TydzienStudia({ data, ustawDate }: { data: DataISO; ustawDate: (d: Data
       </div>
 
       {dni.length === 0 ? (
-        <div style={{ padding: '0 16px' }}>
+        <div key={poniedzialek} className={wjazd} style={{ padding: '0 16px' }}>
           <Paski
             duze
+            kot
             pigulka="Studia"
             tytul="Brak zajęć w tym tygodniu"
             podpis={nast ? `Najbliższe: ${DNI[dzienTygodnia(nast.data)]}, ${dataSlownie(nast.data)} — stuknij` : 'Koniec planu zajęć'}
@@ -69,7 +72,7 @@ function TydzienStudia({ data, ustawDate }: { data: DataISO; ustawDate: (d: Data
           />
         </div>
       ) : (
-        <div className="tydzien-przewijanie" ref={przewijanie}>
+        <div key={poniedzialek} className={`tydzien-przewijanie ${wjazd}`} ref={przewijanie}>
           <div className="kolumny-studia">
             {dni.map((d) => (
               <section key={d.data} className="kolumna-studia" data-dzien={d.data}>
@@ -118,6 +121,7 @@ function TydzienSzkola({ data, ustawDate }: { data: DataISO; ustawDate: (d: Data
   const przewijanie = useRef<HTMLDivElement>(null)
   // W weekend pokazujemy nadchodzący tydzień.
   const poniedzialek = poczatekTygodnia(dzienTygodnia(data) > 4 ? dodajDni(data, 2) : data)
+  const wjazd = useKierunek(poniedzialek)
   const dni = [0, 1, 2, 3, 4].map((i) => opisDnia(dodajDni(poniedzialek, i), wpisy, ustawienia))
   const tenTydzien = poniedzialek === poczatekTygodnia(dzienTygodnia(dzis) > 4 ? dodajDni(dzis, 2) : dzis)
 
@@ -138,7 +142,7 @@ function TydzienSzkola({ data, ustawDate }: { data: DataISO; ustawDate: (d: Data
 
   return (
     <div>
-      <div {...swipeNaglowka}>
+      <div className="gest" {...swipeNaglowka}>
         <Naglowek
           tytul="Tydzień"
           onWstecz={() => idz(-1)}
@@ -158,7 +162,7 @@ function TydzienSzkola({ data, ustawDate }: { data: DataISO; ustawDate: (d: Data
         />
       </div>
 
-      <div className="tydzien-przewijanie" ref={przewijanie}>
+      <div key={poniedzialek} className={`tydzien-przewijanie ${wjazd}`} ref={przewijanie}>
         <div className="siatka-tygodnia">
           <div className="rog" style={{ gridColumn: 1, gridRow: 1 }} />
           {dni.map((d, i) => (

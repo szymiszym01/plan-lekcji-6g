@@ -34,7 +34,8 @@ export interface Kontekst {
   edytujWpis(w: Wpis): void
   /** Zwraca id klikniętego przycisku albo null, gdy okno zamknięto. */
   zapytaj(o: OpcjeOkna): Promise<string | null>
-  komunikat(t: string): void
+  /** `sukces` dodaje rysowany ptaszek. */
+  komunikat(t: string, sukces?: boolean): void
 }
 
 export const AppKontekst = createContext<Kontekst | null>(null)

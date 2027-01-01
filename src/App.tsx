@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Edytor } from './components/Edytor'
 import {
   IkonaDzis, IkonaMiesiac, IkonaNadchodzace, IkonaPlus, IkonaTydzien, IkonaUstawienia,
@@ -15,7 +15,7 @@ import { WidokMiesiac } from './views/Miesiac'
 import { WidokNadchodzace } from './views/Nadchodzace'
 import { WidokTydzien } from './views/Tydzien'
 import { WidokUstawienia } from './views/Ustawienia'
-import { useTeraz } from './hooks'
+import { mniejRuchu, useTeraz } from './hooks'
 
 type Widok = 'dzis' | 'tydzien' | 'miesiac' | 'nadchodzace' | 'ustawienia'
 
@@ -28,7 +28,7 @@ const ZAKLADKI: { id: Widok; etykieta: string; ikona: () => JSX.Element }[] = [
 ]
 
 type Edycja = { wpis?: Wpis; szablon?: Szablon }
-type Okno = OpcjeOkna & { resolve: (id: string | null) => void }
+type Okno = OpcjeOkna & { resolve: (id: string | null) => void; zamyka?: boolean }
 
 export default function App() {
   const teraz = useTeraz(30_000)
@@ -40,7 +40,8 @@ export default function App() {
   const [data, setData] = useState<DataISO>(dzis)
   const [edycja, setEdycja] = useState<Edycja | null>(null)
   const [okno, setOkno] = useState<Okno | null>(null)
-  const [tekst, setTekst] = useState<string | null>(null)
+  const [tekst, setTekst] = useState<{ t: string; nr: number; sukces?: boolean } | null>(null)
+  const [start, setStart] = useState(() => !mniejRuchu())
   const timerKomunikatu = useRef<number | undefined>(undefined)
 
   // Po północy (lub po powrocie do aplikacji następnego dnia) „Dziś” przeskakuje na nowy dzień.
@@ -66,6 +67,11 @@ export default function App() {
     })()
   }, [])
 
+  // Gdy wysuwa się arkusz, ekran pod nim cofa się względem widocznego miejsca, a nie początku strony.
+  useLayoutEffect(() => {
+    if (edycja) document.documentElement.style.setProperty('--sy', `${window.scrollY}px`)
+  }, [edycja])
+
   // Każdy plan (klasa 6G / studia) ma własne wpisy.
   const wpisyProfilu = useMemo(() => wpisy.filter((w) => profilWpisu(w) === ustawienia.profil), [wpisy, ustawienia.profil])
 
@@ -81,27 +87,40 @@ export default function App() {
       },
       otworzDzien(d) {
         setData(d)
+        setWjazd('widok-przyblizenie')
         setWidok('dzis')
         window.scrollTo(0, 0)
       },
       nowyWpis: (szablon) => setEdycja({ szablon }),
       edytujWpis: (wpis) => setEdycja({ wpis }),
       zapytaj: (o) => new Promise((resolve) => setOkno({ ...o, resolve })),
-      komunikat(t) {
-        setTekst(t)
+      komunikat(t, sukces) {
+        setTekst((p) => ({ t, sukces, nr: (p?.nr ?? 0) + 1 }))
         window.clearTimeout(timerKomunikatu.current)
-        timerKomunikatu.current = window.setTimeout(() => setTekst(null), 2200)
+        timerKomunikatu.current = window.setTimeout(() => setTekst(null), 2400)
       },
     }),
     [wpisyProfilu, ustawienia, dzis, odswiez],
   )
 
   const zamknijOkno = (id: string | null) => {
-    okno?.resolve(id)
-    setOkno(null)
+    if (!okno || okno.zamyka) return
+    okno.resolve(id)
+    // Okno znika z animacją; w tym czasie mogło już pojawić się następne, więc usuwamy tylko to zamykane.
+    setOkno({ ...okno, zamyka: true })
+    window.setTimeout(() => setOkno((o) => (o?.zamyka ? null : o)), mniejRuchu() ? 0 : 160)
   }
 
+  const indeks = ZAKLADKI.findIndex((z) => z.id === widok)
+  const poprzedniIndeks = useRef(indeks)
+  useEffect(() => {
+    poprzedniIndeks.current = indeks
+  }, [indeks])
+  const [wjazd, setWjazd] = useState('')
+
   const zmienWidok = (w: Widok) => {
+    const nowy = ZAKLADKI.findIndex((z) => z.id === w)
+    if (nowy !== indeks) setWjazd(nowy > poprzedniIndeks.current ? 'widok-z-prawej' : 'widok-z-lewej')
     if (w === widok && w === 'dzis') setData(dzis)
     setWidok(w)
     window.scrollTo(0, 0)
@@ -121,26 +140,33 @@ export default function App() {
 
   return (
     <AppKontekst.Provider value={kontekst}>
-      <div className="kolo-tla" aria-hidden="true" />
+      <div className="kolo-tla" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
       <main className={`app${widok === 'tydzien' ? ' szeroka' : ''}`}>
         {gotowe && (
-          <>
+          <div key={widok} className={wjazd}>
             {widok === 'dzis' && <WidokDzien data={data} ustawDate={setData} />}
             {widok === 'tydzien' && <WidokTydzien data={data} ustawDate={setData} />}
             {widok === 'miesiac' && <WidokMiesiac data={data} />}
             {widok === 'nadchodzace' && <WidokNadchodzace />}
             {widok === 'ustawienia' && <WidokUstawienia />}
-          </>
+          </div>
         )}
       </main>
 
       {widok !== 'ustawienia' && (
-        <button className="fab" onClick={nowyZWidoku} aria-label="Dodaj wpis">
+        <button className={`fab${edycja ? ' otwarty' : ''}`} onClick={nowyZWidoku} aria-label="Dodaj wpis">
           <IkonaPlus />
         </button>
       )}
 
-      <nav className="tabbar" aria-label="Widoki">
+      <nav className="tabbar" aria-label="Widoki" style={{ '--i': indeks } as CSSProperties}>
+        <i className="podswietlenie" aria-hidden="true">
+          <i key={indeks} />
+        </i>
         {ZAKLADKI.map(({ id, etykieta, ikona: Ikona }) => (
           <button
             key={id}
@@ -157,7 +183,7 @@ export default function App() {
       {edycja && <Edytor {...edycja} onZamknij={() => setEdycja(null)} />}
 
       {okno && (
-        <div className="zaslona srodek" onClick={() => zamknijOkno(null)}>
+        <div className={`zaslona srodek${okno.zamyka ? ' zamyka' : ''}`} onClick={() => zamknijOkno(null)}>
           <div className="okno" role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h3>{okno.tytul}</h3>
             {okno.tresc && <p>{okno.tresc}</p>}
@@ -165,8 +191,7 @@ export default function App() {
               {okno.przyciski.map((p) => (
                 <button
                   key={p.id}
-                  className={`przycisk${p.styl === 'usun' ? ' usun' : p.styl === 'glowny' ? '' : ' jasny'}`}
-                  style={p.styl ? undefined : { boxShadow: 'inset 0 0 0 1.5px var(--linia)' }}
+                  className={`przycisk ${p.styl ?? 'zwykly'}`}
                   onClick={() => zamknijOkno(p.id)}
                 >
                   {p.etykieta}
@@ -177,9 +202,21 @@ export default function App() {
         </div>
       )}
 
+      {start && (
+        <div className="start" aria-hidden="true" onAnimationEnd={(e) => e.target === e.currentTarget && setStart(false)}>
+          <img src={`${import.meta.env.BASE_URL}kot.png`} alt="" />
+        </div>
+      )}
+
       {tekst && (
-        <div className="komunikat" role="status">
-          {tekst}
+        <div key={tekst.nr} className="komunikat" role="status">
+          {tekst.sukces && (
+            <svg className="ptaszek" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <circle cx="12" cy="12" r="11" />
+              <path d="m7 12.5 3.5 3.5 6.5-7.5" />
+            </svg>
+          )}
+          <span>{tekst.t}</span>
         </div>
       )}
     </AppKontekst.Provider>

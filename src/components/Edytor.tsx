@@ -1,10 +1,12 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode, type TouchEvent } from 'react'
 import { PRZEDMIOTY_STUDIA } from '../data/studia'
 import { PRZEDMIOTY as PRZEDMIOTY_SZKOLA } from '../data/timetable'
 import { noweId, usunWpis, zapiszWpis } from '../db'
 import { dataKrotko, dzisiaj } from '../logic/dates'
 import { opcjeLekcji } from '../logic/schedule'
 import { useApp, type Szablon } from '../kontekst'
+import { konfetti, srodek } from '../efekty'
+import { mniejRuchu } from '../hooks'
 import { ETYKIETY_WOLNEGO, NAZWY_TYPOW, type RodzajWolnego, type TypWpisu, type Wpis } from '../model'
 import { IkonaZamknij } from './Ikony'
 
@@ -89,6 +91,41 @@ export function Edytor({ wpis, szablon, onZamknij }: { wpis?: Wpis; szablon?: Sz
   const [blad, setBlad] = useState('')
   const [id] = useState(() => wpis?.id ?? noweId())
   const zajety = useRef(false)
+
+  // Arkusz zjeżdża w dół, a dopiero potem znika; można go też ściągnąć palcem za nagłówek.
+  const [zamyka, setZamyka] = useState(false)
+  const arkusz = useRef<HTMLDivElement>(null)
+  const start = useRef<number | null>(null)
+  function zamknij() {
+    if (zamyka) return
+    zajety.current = true
+    setZamyka(true)
+    window.setTimeout(onZamknij, mniejRuchu() ? 0 : 230)
+  }
+  const przesun = (dy: number, przejscie: string) => {
+    if (!arkusz.current) return
+    arkusz.current.style.transition = przejscie
+    arkusz.current.style.transform = dy ? `translate3d(0, ${dy}px, 0)` : ''
+  }
+  const uchwyt = {
+    onTouchStart: (e: TouchEvent) => {
+      start.current = e.touches[0].clientY
+    },
+    onTouchMove: (e: TouchEvent) => {
+      if (start.current !== null) przesun(Math.max(0, e.touches[0].clientY - start.current), 'none')
+    },
+    onTouchEnd: (e: TouchEvent) => {
+      const dy = start.current === null ? 0 : e.changedTouches[0].clientY - start.current
+      start.current = null
+      if (dy > 110) zamknij()
+      else przesun(0, 'transform 0.4s var(--sprezyna)')
+    },
+    onTouchCancel: () => {
+      start.current = null
+      przesun(0, 'transform 0.4s var(--sprezyna)')
+    },
+  }
+
   const ustaw = <K extends keyof Formularz>(k: K, v: Formularz[K]) => setF((p) => ({ ...p, [k]: v }))
 
   // Pojedyncza data i zakres są synchronizowane, by zmiana typu nie gubiła daty.
@@ -141,6 +178,7 @@ export function Edytor({ wpis, szablon, onZamknij }: { wpis?: Wpis; szablon?: Sz
     }
   }
 
+  const przyciskZapisu = useRef<HTMLButtonElement>(null)
   async function zapisz() {
     if (zajety.current) return
     if (!f.data) return setBlad('Wybierz datę.')
@@ -149,8 +187,9 @@ export function Edytor({ wpis, szablon, onZamknij }: { wpis?: Wpis; szablon?: Sz
     zajety.current = true
     await zapiszWpis(w)
     await odswiez()
-    komunikat(wpis ? 'Zapisano zmiany' : 'Dodano wpis')
-    onZamknij()
+    komunikat(wpis ? 'Zapisano zmiany' : 'Dodano wpis', true)
+    if (!wpis && przyciskZapisu.current) konfetti(...srodek(przyciskZapisu.current), 36)
+    zamknij()
   }
 
   async function usun() {
@@ -166,8 +205,8 @@ export function Edytor({ wpis, szablon, onZamknij }: { wpis?: Wpis; szablon?: Sz
     if (ok !== 'usun') return
     await usunWpis(wpis.id)
     await odswiez()
-    komunikat('Usunięto wpis')
-    onZamknij()
+    komunikat('Usunięto wpis', true)
+    zamknij()
   }
 
   const wyborLekcji = (opcjonalna: boolean) => (
@@ -201,20 +240,23 @@ export function Edytor({ wpis, szablon, onZamknij }: { wpis?: Wpis; szablon?: Sz
   )
 
   return (
-    <div className="zaslona" onClick={onZamknij}>
+    <div className={`zaslona${zamyka ? ' zamyka' : ''}`} onClick={zamknij}>
       <div
+        ref={arkusz}
         className="arkusz"
         role="dialog"
         aria-modal="true"
         aria-label={wpis ? 'Edycja wpisu' : 'Nowy wpis'}
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="arkusz-gora" {...uchwyt}>
         <div className="uchwyt" />
         <div className="arkusz-naglowek">
           <h2>{wpis ? NAZWY_TYPOW[typ] : 'Nowy wpis'}</h2>
-          <button className="strzalka" onClick={onZamknij} aria-label="Zamknij">
+          <button className="strzalka" onClick={zamknij} aria-label="Zamknij">
             <IkonaZamknij />
           </button>
+        </div>
         </div>
 
         {!wpis && (
@@ -371,7 +413,7 @@ export function Edytor({ wpis, szablon, onZamknij }: { wpis?: Wpis; szablon?: Sz
         )}
 
         {blad && (
-          <p role="alert" style={{ color: '#a3243b', fontWeight: 650, margin: '0 0 10px 4px' }}>
+          <p key={blad} role="alert" className="blad">
             {blad}
           </p>
         )}
@@ -382,7 +424,7 @@ export function Edytor({ wpis, szablon, onZamknij }: { wpis?: Wpis; szablon?: Sz
               Usuń
             </button>
           )}
-          <button className="przycisk" onClick={zapisz}>
+          <button ref={przyciskZapisu} className="przycisk" onClick={zapisz}>
             {wpis ? 'Zapisz' : 'Dodaj'}
           </button>
         </div>

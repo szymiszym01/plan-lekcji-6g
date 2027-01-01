@@ -57,7 +57,7 @@ export function WidokUstawienia() {
     // Na iPhonie arkusz udostępniania pozwala „Zachować w Plikach”.
     if (navigator.canShare?.({ files: [kopia] })) {
       navigator.share({ files: [kopia], title: 'Kopia zapasowa planu lekcji' }).then(
-        () => komunikat('Kopia zapisana'),
+        () => komunikat('Kopia zapisana', true),
         (e: Error) => {
           if (e.name === 'AbortError') return komunikat('Anulowano')
           komunikat(`Udostępnianie nie działa (${e.name}), pobieram plik`)
@@ -78,7 +78,7 @@ export function WidokUstawienia() {
       ? navigator.clipboard.write([new ClipboardItem({ 'text/plain': tekst.then((t) => new Blob([t], { type: 'text/plain' })) })])
       : tekst.then((t) => navigator.clipboard.writeText(t))
     zapis.then(
-      () => komunikat('Skopiowano kopię do schowka'),
+      () => komunikat('Skopiowano kopię do schowka', true),
       (e: Error) => komunikat(`Nie udało się skopiować (${e.name})`),
     )
   }
@@ -116,7 +116,7 @@ export function WidokUstawienia() {
       await importuj(nowe, wybor, u)
       if (wybor === 'zastap' && u) zmienUstawienia({ ...ustawienia, ...u })
       await odswiez()
-      komunikat(`Zaimportowano ${nowe.length} wpisów`)
+      komunikat(`Zaimportowano ${nowe.length} wpisów`, true)
     } catch (e) {
       await zapytaj({ tytul: 'Nie udało się zaimportować', tresc: (e as Error).message, przyciski: [{ id: 'ok', etykieta: 'OK', styl: 'glowny' }] })
     }
@@ -135,7 +135,7 @@ export function WidokUstawienia() {
     if (ok !== 'tak') return
     await przywrocKalendarzMEN()
     await odswiez()
-    komunikat('Przywrócono kalendarz szkolny')
+    komunikat('Przywrócono kalendarz szkolny', true)
   }
 
   return (

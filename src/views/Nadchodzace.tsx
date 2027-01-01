@@ -14,7 +14,7 @@ const koniec = (w: Pozycja): DataISO => (w.typ === 'sprawdzian' ? w.data : w.do)
 export function ListaPozycji({ wpisy }: { wpisy: Pozycja[] }) {
   const { dzis, edytujWpis } = useApp()
   return (
-    <div>
+    <div className="grupa-listy">
       {wpisy.map((w) => {
         const od = poczatek(w)
         const d = zISO(od)
@@ -65,7 +65,7 @@ function Zjazdy() {
     .slice(0, 6)
   if (!dni.length) return <div className="pusto">Brak kolejnych zajęć w planie.</div>
   return (
-    <div>
+    <div className="grupa-listy">
       {dni.map(({ d, lekcje }) => {
         const data = zISO(d)
         const online = lekcje.every((l) => l.zajecia.every((z) => z.online))
